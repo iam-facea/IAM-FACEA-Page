@@ -1,12 +1,13 @@
-import {
-  createImagesHandler,
-  type DatabaseClient,
-} from "./handler.ts";
+import { createImagesHandler, type DatabaseClient } from "./handler.ts";
 import type { ValidatedImage } from "../_shared/image_validator.ts";
+import { RequestTimeoutError } from "../_shared/request_timeout.ts";
 import type { StorageAdapter } from "../_shared/storage.ts";
-import "./index.ts";
+import { SupabaseRestDatabaseClient } from "./index.ts";
 
-function assert(condition: unknown, message = "Assertion failed"): asserts condition {
+function assert(
+  condition: unknown,
+  message = "Assertion failed",
+): asserts condition {
   if (!condition) {
     throw new Error(message);
   }
@@ -30,6 +31,7 @@ function png(width = 32, height = 24): Uint8Array {
 interface HarnessOptions {
   authenticatedSubject?: string | null;
   editorSubject?: string | null;
+  authError?: Error;
   insertError?: Error;
   storageError?: Error;
   deleteError?: Error;
@@ -64,15 +66,22 @@ function createHarness(options: HarnessOptions = {}) {
   const db: DatabaseClient = {
     getAuthenticatedSubject(authHeader) {
       authHeaders.push(authHeader);
-      return Promise.resolve(options.authenticatedSubject === undefined
-        ? "editor-subject"
-        : options.authenticatedSubject);
+      if (options.authError !== undefined) {
+        return Promise.reject(options.authError);
+      }
+      return Promise.resolve(
+        options.authenticatedSubject === undefined
+          ? "editor-subject"
+          : options.authenticatedSubject,
+      );
     },
     getEditorSubject() {
       editorLookups++;
-      return Promise.resolve(options.editorSubject === undefined
-        ? "editor-subject"
-        : options.editorSubject);
+      return Promise.resolve(
+        options.editorSubject === undefined
+          ? "editor-subject"
+          : options.editorSubject,
+      );
     },
     insertContent(record) {
       inserted.push(record);
@@ -109,6 +118,43 @@ function requestWithFile(bytes = png()): Request {
   form.set("file", new File([bytes], "image.png", { type: "image/png" }));
   return multipartRequest(form);
 }
+
+Deno.test("Supabase images client applies the shared deadline to Auth requests", async () => {
+  let timeoutCallback: (() => void) | undefined;
+  let receivedSignal: AbortSignal | null | undefined;
+  const client = new SupabaseRestDatabaseClient(
+    "https://project.example.invalid",
+    "synthetic-service-role-key",
+    ((_input, init) => {
+      receivedSignal = init?.signal;
+      return new Promise<Response>(() => {});
+    }) as typeof fetch,
+    {
+      setTimeoutFn(callback, delay) {
+        assertEquals(delay, 10_000);
+        timeoutCallback = callback;
+        return 53;
+      },
+      clearTimeoutFn(handle) {
+        assertEquals(handle, 53);
+      },
+    },
+  );
+
+  const promise = client.getAuthenticatedSubject("Bearer editor-token");
+  await Promise.resolve();
+  assert(timeoutCallback !== undefined);
+  timeoutCallback();
+
+  try {
+    await promise;
+    throw new Error("Expected Auth timeout");
+  } catch (error) {
+    assert(error instanceof RequestTimeoutError);
+  }
+  assert(receivedSignal !== null && receivedSignal !== undefined);
+  assertEquals(receivedSignal.aborted, true);
+});
 
 Deno.test("images handler allows POST only", async () => {
   const harness = createHarness();
@@ -267,15 +313,32 @@ Deno.test("images handler stores and inserts a validated image before returning 
   assertEquals(body.id, harness.stored[0].contentId);
   assertEquals(body.createdAt, "2027-03-10T14:00:00Z");
   assert(
-    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-      body.id,
-    ),
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+      .test(
+        body.id,
+      ),
     "Expected a random UUID",
   );
 });
 
-Deno.test("images handler compensates storage when the database insert fails", async () => {
-  const harness = createHarness({ insertError: new Error("database unavailable") });
+Deno.test("images handler preserves storage when the database insert times out ambiguously", async () => {
+  const harness = createHarness({ insertError: new RequestTimeoutError() });
+
+  const response = await harness.handler(requestWithFile());
+  const body = await response.json();
+
+  assertEquals(response.status, 504);
+  assertEquals(response.headers.get("access-control-allow-origin"), "*");
+  assertEquals(body.error, "Upstream request timed out");
+  assertEquals(harness.stored.length, 1);
+  assertEquals(harness.inserted.length, 1);
+  assertEquals(harness.deleted.length, 0);
+});
+
+Deno.test("images handler compensates storage exactly once when the database insert definitively fails", async () => {
+  const harness = createHarness({
+    insertError: new Error("database unavailable"),
+  });
 
   const response = await harness.handler(requestWithFile());
 
@@ -284,7 +347,9 @@ Deno.test("images handler compensates storage when the database insert fails", a
   assertEquals(harness.deleted.length, 1);
   assertEquals(
     harness.deleted[0],
-    `https://media.example.invalid/publications/${harness.stored[0].contentId}.png`,
+    `https://media.example.invalid/publications/${
+      harness.stored[0].contentId
+    }.png`,
   );
 });
 
@@ -301,13 +366,32 @@ Deno.test("images handler remains 500 if compensatory deletion also fails", asyn
 });
 
 Deno.test("images handler returns 500 when storage upload fails without inserting", async () => {
-  const harness = createHarness({ storageError: new Error("storage unavailable") });
+  const harness = createHarness({
+    storageError: new Error("storage unavailable"),
+  });
 
   const response = await harness.handler(requestWithFile());
 
   assertEquals(response.status, 500);
   assertEquals(harness.inserted.length, 0);
   assertEquals(harness.deleted.length, 0);
+});
+
+Deno.test("images handler returns 504 with CORS for known auth and storage timeouts", async () => {
+  for (
+    const options of [
+      { authError: new RequestTimeoutError() },
+      { storageError: new RequestTimeoutError() },
+    ]
+  ) {
+    const harness = createHarness(options);
+    const response = await harness.handler(requestWithFile());
+    const body = await response.json();
+
+    assertEquals(response.status, 504);
+    assertEquals(response.headers.get("access-control-allow-origin"), "*");
+    assertEquals(body.error, "Upstream request timed out");
+  }
 });
 
 Deno.test("images handler responds to OPTIONS preflight and attaches CORS headers", async () => {
@@ -317,7 +401,10 @@ Deno.test("images handler responds to OPTIONS preflight and attaches CORS header
   );
 
   assertEquals(preflightResponse.status, 200);
-  assertEquals(preflightResponse.headers.get("access-control-allow-origin"), "*");
+  assertEquals(
+    preflightResponse.headers.get("access-control-allow-origin"),
+    "*",
+  );
   assertEquals(
     preflightResponse.headers.get("access-control-allow-headers"),
     "authorization, x-client-info, apikey, content-type",
@@ -329,4 +416,3 @@ Deno.test("images handler responds to OPTIONS preflight and attaches CORS header
   assertEquals(unauthResponse.status, 401);
   assertEquals(unauthResponse.headers.get("access-control-allow-origin"), "*");
 });
-

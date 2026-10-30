@@ -1,11 +1,9 @@
-import {
-  handleCorsPreflight,
-  withCors,
-} from "../_shared/cors.ts";
+import { handleCorsPreflight, withCors } from "../_shared/cors.ts";
 import {
   ImageValidationError,
   validateImage,
 } from "../_shared/image_validator.ts";
+import { RequestTimeoutError } from "../_shared/request_timeout.ts";
 import type { StorageAdapter } from "../_shared/storage.ts";
 
 export interface DatabaseClient {
@@ -46,8 +44,8 @@ export function createImagesHandler(
         return jsonError(401, "Authentication required");
       }
       editorSubject = await deps.db.getEditorSubject();
-    } catch {
-      return jsonError(500, "Internal server error");
+    } catch (error) {
+      return upstreamErrorResponse(error);
     }
 
     if (editorSubject === null || authenticatedSubject !== editorSubject) {
@@ -94,8 +92,8 @@ export function createImagesHandler(
     let publicImageUrl: string;
     try {
       publicImageUrl = await deps.storage.store(contentId, image);
-    } catch {
-      return jsonError(500, "Internal server error");
+    } catch (error) {
+      return upstreamErrorResponse(error);
     }
 
     try {
@@ -108,13 +106,15 @@ export function createImagesHandler(
         url: content.image_url,
         createdAt: content.created_at,
       }, { status: 201 });
-    } catch {
-      try {
-        await deps.storage.delete(publicImageUrl);
-      } catch {
-        // The request still fails closed; provider-level retry is handled outside this boundary.
+    } catch (error) {
+      if (!(error instanceof RequestTimeoutError)) {
+        try {
+          await deps.storage.delete(publicImageUrl);
+        } catch {
+          // The request still fails closed; provider-level retry is handled outside this boundary.
+        }
       }
-      return jsonError(500, "Internal server error");
+      return upstreamErrorResponse(error);
     }
   };
 
@@ -126,6 +126,13 @@ export function createImagesHandler(
     const response = await handler(req);
     return withCors(response);
   };
+}
+
+function upstreamErrorResponse(error: unknown): Response {
+  if (error instanceof RequestTimeoutError) {
+    return jsonError(504, "Upstream request timed out");
+  }
+  return jsonError(500, "Internal server error");
 }
 
 function jsonError(

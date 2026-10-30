@@ -5,6 +5,7 @@ import {
   ImageUnavailableError,
 } from "./handler.ts";
 import { decodeEditorCursor, encodeEditorCursor } from "../_shared/cursor.ts";
+import { RequestTimeoutError } from "../_shared/request_timeout.ts";
 import { SupabaseEditorPublicationsDatabaseClient } from "./index.ts";
 
 const FIRST_ID = "f3a6128c-4a65-4810-a441-e19ab1d6d855";
@@ -21,6 +22,7 @@ interface HarnessOptions {
   createdRow?: EditorPublicationRow;
   replacedRow?: EditorPublicationRow;
   error?: Error;
+  listError?: Error;
   createError?: Error;
   replaceError?: Error;
 }
@@ -49,12 +51,18 @@ function publicationRow(
 
 function createHarness(options: HarnessOptions = {}) {
   const authHeaders: Array<string | null> = [];
-  const listCalls: Parameters<EditorPublicationsDatabaseClient["listEditorPublications"]>[0][] = [];
+  const listCalls: Parameters<
+    EditorPublicationsDatabaseClient["listEditorPublications"]
+  >[0][] = [];
   const detailCalls: string[] = [];
-  const createCalls: Parameters<EditorPublicationsDatabaseClient["createEditorPublication"]>[0][] = [];
+  const createCalls: Parameters<
+    EditorPublicationsDatabaseClient["createEditorPublication"]
+  >[0][] = [];
   const replaceCalls: Array<{
     id: string;
-    data: Parameters<EditorPublicationsDatabaseClient["replaceEditorPublication"]>[1];
+    data: Parameters<
+      EditorPublicationsDatabaseClient["replaceEditorPublication"]
+    >[1];
   }> = [];
   const deleteCalls: string[] = [];
   let editorLookups = 0;
@@ -63,28 +71,37 @@ function createHarness(options: HarnessOptions = {}) {
     getAuthenticatedSubject(authHeader) {
       authHeaders.push(authHeader);
       if (options.error !== undefined) return Promise.reject(options.error);
-      return Promise.resolve(options.authenticatedSubject === undefined
-        ? "editor-subject"
-        : options.authenticatedSubject);
+      return Promise.resolve(
+        options.authenticatedSubject === undefined
+          ? "editor-subject"
+          : options.authenticatedSubject,
+      );
     },
     getEditorSubject() {
       editorLookups++;
       if (options.error !== undefined) return Promise.reject(options.error);
-      return Promise.resolve(options.editorSubject === undefined
-        ? "editor-subject"
-        : options.editorSubject);
+      return Promise.resolve(
+        options.editorSubject === undefined
+          ? "editor-subject"
+          : options.editorSubject,
+      );
     },
     listEditorPublications(params) {
       listCalls.push(params);
+      if (options.listError !== undefined) {
+        return Promise.reject(options.listError);
+      }
       if (options.error !== undefined) return Promise.reject(options.error);
       return Promise.resolve(options.listRows ?? []);
     },
     getEditorPublication(id) {
       detailCalls.push(id);
       if (options.error !== undefined) return Promise.reject(options.error);
-      return Promise.resolve(options.detailRow === undefined
-        ? publicationRow(id)
-        : options.detailRow);
+      return Promise.resolve(
+        options.detailRow === undefined
+          ? publicationRow(id)
+          : options.detailRow,
+      );
     },
     createEditorPublication(data) {
       createCalls.push(data);
@@ -164,14 +181,19 @@ function validReplace(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function assert(condition: unknown, message = "Assertion failed"): asserts condition {
+function assert(
+  condition: unknown,
+  message = "Assertion failed",
+): asserts condition {
   if (!condition) throw new Error(message);
 }
 
 function assertEquals<T>(actual: T, expected: T): void {
   if (stableJson(actual) !== stableJson(expected)) {
     throw new Error(
-      `Expected ${JSON.stringify(expected)}, received ${JSON.stringify(actual)}`,
+      `Expected ${JSON.stringify(expected)}, received ${
+        JSON.stringify(actual)
+      }`,
     );
   }
 }
@@ -185,9 +207,10 @@ function stableJson(value: unknown): string {
     }
 
     return Object.fromEntries(
-      Object.entries(nested as Record<string, unknown>).sort(([left], [right]) =>
-        left.localeCompare(right)
-      ),
+      Object.entries(nested as Record<string, unknown>).sort((
+        [left],
+        [right],
+      ) => left.localeCompare(right)),
     );
   });
 }
@@ -210,10 +233,14 @@ Deno.test("editor publications requires authentication before database operation
   for (const authorization of [undefined, ""] as const) {
     const harness = createHarness();
     const headers = new Headers();
-    if (authorization !== undefined) headers.set("Authorization", authorization);
+    if (authorization !== undefined) {
+      headers.set("Authorization", authorization);
+    }
 
     const response = await harness.handler(
-      new Request("http://localhost/functions/v1/editor-publications", { headers }),
+      new Request("http://localhost/functions/v1/editor-publications", {
+        headers,
+      }),
     );
 
     await assertError(response, 401);
@@ -232,10 +259,12 @@ Deno.test("editor publications returns 401 for an invalid token", async () => {
 });
 
 Deno.test("editor publications returns 403 for a non-editor or missing editor configuration", async () => {
-  for (const options of [
-    { authenticatedSubject: "another-subject" },
-    { editorSubject: null },
-  ]) {
+  for (
+    const options of [
+      { authenticatedSubject: "another-subject" },
+      { editorSubject: null },
+    ]
+  ) {
     const harness = createHarness(options);
     const response = await harness.handler(request("/editor-publications"));
 
@@ -272,10 +301,12 @@ Deno.test("editor publications returns 404 for unsupported paths", async () => {
 
 Deno.test("editor list supports both route forms and default pagination", async () => {
   const row = publicationRow();
-  for (const path of [
-    "/functions/v1/editor-publications",
-    "/editor-publications",
-  ]) {
+  for (
+    const path of [
+      "/functions/v1/editor-publications",
+      "/editor-publications",
+    ]
+  ) {
     const harness = createHarness({ listRows: [row] });
     const response = await harness.handler(request(path));
 
@@ -304,12 +335,14 @@ Deno.test("editor list supports both route forms and default pagination", async 
 });
 
 Deno.test("editor list validates limits and cursor before querying", async () => {
-  for (const query of [
-    "limit=0",
-    "limit=51",
-    "limit=1.5",
-    "cursor=not-a-cursor",
-  ]) {
+  for (
+    const query of [
+      "limit=0",
+      "limit=51",
+      "limit=1.5",
+      "cursor=not-a-cursor",
+    ]
+  ) {
     const harness = createHarness();
     const response = await harness.handler(
       request(`/editor-publications?${query}`),
@@ -324,7 +357,9 @@ Deno.test("editor list forwards keyset cursor and fetches limit plus one", async
   const cursor = encodeEditorCursor("2027-03-10T14:00:00Z", FIRST_ID);
   const harness = createHarness();
   const response = await harness.handler(
-    request(`/editor-publications?limit=50&cursor=${encodeURIComponent(cursor)}`),
+    request(
+      `/editor-publications?limit=50&cursor=${encodeURIComponent(cursor)}`,
+    ),
   );
 
   assertEquals(response.status, 200);
@@ -483,7 +518,11 @@ Deno.test("editor replace maps image reassignment to 422 and returns the updated
   );
   await assertError(unavailableResponse, 422);
 
-  const updated = publicationRow(FIRST_ID, "2027-03-10T15:00:00Z", OTHER_IMAGE_ID);
+  const updated = publicationRow(
+    FIRST_ID,
+    "2027-03-10T15:00:00Z",
+    OTHER_IMAGE_ID,
+  );
   updated.status = "published";
   updated.published_at = "2027-03-10T15:00:00Z";
   const harness = createHarness({ replacedRow: updated });
@@ -515,6 +554,23 @@ Deno.test("editor delete validates UUID and performs idempotent soft deletion wi
   assertEquals(response.status, 204);
   assertEquals(await response.text(), "");
   assertEquals(harness.deleteCalls, [FIRST_ID]);
+});
+
+Deno.test("editor handler returns 504 with CORS for known auth and database timeouts", async () => {
+  for (
+    const options of [
+      { error: new RequestTimeoutError() },
+      { listError: new RequestTimeoutError() },
+    ]
+  ) {
+    const harness = createHarness(options);
+    const response = await harness.handler(request("/editor-publications"));
+
+    const body = await response.clone().json();
+    await assertError(response, 504);
+    assertEquals(response.headers.get("access-control-allow-origin"), "*");
+    assertEquals(body, { error: "Upstream request timed out" });
+  }
 });
 
 Deno.test("editor handler returns 500 for unexpected database failures", async () => {
@@ -550,6 +606,10 @@ Deno.test("Supabase editor client authenticates users and reads editor configura
   assertEquals(
     new Headers(calls[0].init?.headers).get("authorization"),
     "Bearer editor-token",
+  );
+  assert(
+    calls.every((call) => call.init?.signal !== undefined),
+    "Expected every outbound request to carry a deadline signal",
   );
 });
 
@@ -629,7 +689,10 @@ Deno.test("editor publications handler responds to OPTIONS preflight and attache
   );
 
   assertEquals(preflightResponse.status, 200);
-  assertEquals(preflightResponse.headers.get("access-control-allow-origin"), "*");
+  assertEquals(
+    preflightResponse.headers.get("access-control-allow-origin"),
+    "*",
+  );
   assertEquals(
     preflightResponse.headers.get("access-control-allow-headers"),
     "authorization, x-client-info, apikey, content-type",
@@ -641,4 +704,3 @@ Deno.test("editor publications handler responds to OPTIONS preflight and attache
   assertEquals(unauthResponse.status, 401);
   assertEquals(unauthResponse.headers.get("access-control-allow-origin"), "*");
 });
-

@@ -1,18 +1,12 @@
 # Flujo de desarrollo
 
-Cada cambio parte de una necesidad verificable y termina en revisión humana. El baseline inicial `a13911e` fue publicado en `main`; ese hecho histórico no demuestra el `HEAD` actual. Todavía no hay protección de ramas, CI ni automatización configurada.
+Cada cambio parte de una necesidad verificable y termina en revisión humana. Las reglas vigentes están primero; los nombres de ramas, commits y permisos de entregas anteriores se conservan después como antecedentes y no demuestran el estado actual. Todavía no hay protección de ramas, CI ni automatización configurada.
 
-## Política de ramas
+## Política vigente
 
-| Rama | Uso | Estado actual conocido |
-| --- | --- | --- |
-| `main` | Línea estable | Conserva el baseline público inicial; no fue modificada por la preparación del handoff. |
-| `develop` | Integración de unidades revisadas | Fue el destino aprobado para la entrega documental; su estado remoto y cualquier entrega posterior deben comprobarse. |
-| `docs/mvp-publications-contract` | Excepción documental histórica | Fue creada por el padre desde `a13911e` para un issue y un único PR autorizado; esa autorización no se transfiere al issue #3. |
-| `feat/db-publications-schema` | Implementación local del issue #3 | Trabajo observado sobre `8d7c54b`, todavía sin commit ni permiso de publicación. |
-| `feat/*`, `fix/*`, `task/*` | Una unidad futura y acotada | Se crea sólo cuando empieza ese trabajo, desde la base acordada. |
+GitHub Issues de `iam-facea/IAM-FACEA-Page` es el único tracker. Su consulta o modificación remota sigue los controles de [`docs/agents/issue-tracker.md`](../agents/issue-tracker.md). Una unidad se desarrolla en una rama corta `feat/*`, `fix/*` o `task/*`, creada al comenzar desde la base acordada. `main` es la línea estable; `develop` es la integración prevista, pero su estado y el destino de cada entrega deben verificarse.
 
-La regla anterior de no crear una rama documental describía el handoff previo. La rama `docs/mvp-publications-contract` fue una excepción explícita, acotada a aquella publicación, y no establece una política general. Cambiar la rama por defecto, modificar `main` o elegir otra estrategia requiere una decisión separada. La implementación local del issue #3 no autoriza commit, push, PR ni merge.
+Cambiar la rama por defecto, modificar `main` o elegir otra estrategia requiere una decisión separada. Commit, push, PR, merge y cualquier operación remota requieren autorización humana vigente y evidencia posterior.
 
 ## Camino habitual
 
@@ -24,7 +18,18 @@ La regla anterior de no crear una rama documental describía el handoff previo. 
 6. **Pull request:** explicar intención, límites, evidencia y riesgos pendientes hacia la rama acordada.
 7. **Revisión y merge:** corregir hallazgos, obtener aprobación y fusionar según las protecciones vigentes.
 
-La base local tiene checks reales: `supabase test db` pasó 50 pruebas y `supabase db lint --local --level warning` no informó hallazgos en la verificación independiente. La [guía de Supabase](../../supabase/README.md) documenta su uso y el [estado de migración](../migration/migration-status.md) delimita el alcance. Todavía no hay aplicación ni runner de build, funciones Edge o tests HTTP; no se deben inventar comandos genéricos para esas áreas.
+La base y las Edge Functions tienen checks reales documentados en la [guía de Supabase](../../supabase/README.md); una tarea debe ejecutar sólo los controles autorizados y registrar cuándo se observaron. El [estado de migración](../migration/migration-status.md) conserva además cortes históricos que no prueban el resultado actual. Todavía no hay frontend nuevo ni runner de build bajo `apps/`; no se deben inventar comandos genéricos para esa área.
+
+## Antecedentes históricos de ramas
+
+| Rama | Uso registrado | Estado observado en ese corte |
+| --- | --- | --- |
+| `main` | Línea estable | Conservaba el baseline público inicial durante la preparación del handoff. |
+| `develop` | Integración de unidades revisadas | Fue el destino aprobado para una entrega documental; su estado remoto posterior no quedó demostrado por ese antecedente. |
+| `docs/mvp-publications-contract` | Excepción documental histórica | Fue creada por el padre desde `a13911e` para un issue y un único PR autorizado; esa autorización no se transfiere. |
+| `feat/db-publications-schema` | Implementación local del issue #3 | Fue observada sobre `8d7c54b`, entonces sin commit ni permiso de publicación. |
+
+La regla anterior de no crear una rama documental describía el handoff previo. `docs/mvp-publications-contract` fue una excepción explícita y acotada, no una política general. Las referencias a `a13911e`, `8d7c54b` y al issue #3 son evidencia histórica: verificá Git antes de atribuirles vigencia.
 
 ## Entrega documental histórica
 

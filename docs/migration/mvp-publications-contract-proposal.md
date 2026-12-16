@@ -1,12 +1,12 @@
 # Contrato aprobado de publicaciones MVP
 
-> **DISEÑO DE PRODUCTO APROBADO — IMPLEMENTACIÓN LOCAL PARCIAL.** Este documento define el contrato HTTP, el modelo de datos y los límites de seguridad aceptados para la primera capacidad. La base local ya implementa y verifica tablas, migraciones, seed, grants, RLS, borrado lógico y pruebas SQL; no prueba que existan funciones Edge, Supabase Auth provisionado, Vercel Blob, contrato HTTP probado, integración real ni despliegue.
+> **DISEÑO DE PRODUCTO APROBADO.** Este documento conserva el contrato HTTP, el modelo de datos y los límites de seguridad aceptados para la primera capacidad. El repositorio contiene 22 migraciones versionadas y las tres Edge Functions aprobadas. El equipo informó Supabase Cloud y Auth configurados, pero ese estado externo no fue revalidado en esta actualización; la operación productiva de Vercel Blob tampoco está verificada.
 
-> La aprobación del diseño no autoriza trabajo adicional. Configurar una identidad real, implementar las fronteras HTTP o Blob, usar credenciales, desplegar o publicar código requiere un alcance posterior y evidencia propia.
+> La aprobación del diseño y los estados informados no autorizan servicios, credenciales, despliegues ni publicación. Para reingresar, consultá el [handoff para IA](./ai-handoff.md); para el frontend nuevo, React + Vite y las decisiones todavía abiertas están en el [stack tecnológico](../development/technology-stack.md).
 
 ## 1. Alcance, procedencia y ruta de revisión
 
-El MVP ofrece CRUD de [publicaciones](../../CONTEXT.md) para una única persona editora y lectura pública de publicaciones visibles. El diseño adapta evidencia de la [referencia histórica del backend legacy](./legacy-backend-contract.md), pero no copia sus rutas, arquitectura, tablas ni controles de acceso.
+El MVP ofrece CRUD de [publicaciones](../../GLOSSARY.md) para una única persona editora y lectura pública de publicaciones visibles. El diseño adapta evidencia de la [referencia histórica del backend legacy](./legacy-backend-contract.md), pero no copia sus rutas, arquitectura, tablas ni controles de acceso.
 
 ### Diseño aprobado
 
@@ -35,18 +35,20 @@ Las funciones públicas y editoriales dependen de PostgreSQL y RLS. La función 
 
 ### Fuera del alcance
 
-- funciones Edge, runtime HTTP, identidad Auth real, integración con proveedores, Cloud o despliegue; la implementación SQL local se registra por separado y no amplía este diseño;
+> **Límite histórico del contrato:** esta lista registra lo que la aprobación de diseño no implementaba ni autorizaba por sí sola. No describe el inventario actual del repositorio ni prueba el estado operativo de servicios externos.
+
+- implementación de funciones Edge, runtime HTTP, identidad Auth real, integración con proveedores, Cloud o despliegue; esos trabajos requieren evidencia propia y no amplían este diseño;
 - frontend, búsqueda, filtros por categoría, programación, vistas de base de datos, contador de vistas, auditoría completa, versionado o roles múltiples;
 - papelera, restauración, recuperación administrativa o purga física de publicaciones;
 - un gateway o servidor propio bajo `/api/v1`;
 - compatibilidad literal con ids, formularios, tablas o rutas del legacy;
 - un campo independiente equivalente a `post.url`, excluido deliberadamente del producto aprobado.
 
-La revisión debe recorrer primero la matriz de ocho acciones, luego inputs y respuestas, después datos y autorización, y finalmente los límites de implementación pendientes.
+La revisión debe recorrer primero la matriz de ocho acciones, luego inputs y respuestas, después datos y autorización, y finalmente los límites de implementación y operación.
 
 ## 2. Convenciones HTTP aprobadas
 
-Las rutas son paths concretos de Supabase Functions. El origen final todavía es un placeholder de proyecto, por ejemplo `https://<project-origin>`; no se afirma que exista un despliegue.
+Las rutas son paths concretos de Supabase Functions. Los ejemplos conservan el placeholder `https://<project-origin>` porque el contrato no depende de un proyecto concreto. El equipo informó un despliegue posterior en Supabase Cloud, pero esta actualización no lo revalidó.
 
 | Función Edge | Path base | Responsabilidad |
 | --- | --- | --- |
@@ -356,11 +358,11 @@ Content-Type: image/webp
 
 ### Validación y errores
 
-Se validan strings, ids, fechas, estado, cursor, límites, autorización y archivo. Este contrato fija respuestas exitosas; un catálogo exhaustivo de errores puede definirse al implementar sin ampliar las ocho acciones ni debilitar autorización.
+Se validan strings, ids, fechas, estado, cursor, límites, autorización y archivo. Este contrato fija respuestas exitosas; el catálogo de errores puede refinarse sin ampliar las ocho acciones ni debilitar autorización.
 
 ## 8. Esquema PostgreSQL aprobado e implementado localmente
 
-> La cadena local de 21 migraciones implementa estas dos tablas, constraints e índices y fue reconstruida desde cero con seed sintético. Esto describe una base local verificada, no Supabase Cloud ni un despliegue de producto. La historia aplicada conserva una vista temporal de desarrollo en una migración temprana, pero la migración final `20261029161826` la elimina; el esquema final no contiene vistas.
+> **Corte histórico de verificación local:** una cadena de 21 migraciones fue reconstruida desde cero con seed sintético y verificó estas dos tablas, constraints e índices. El árbol versionado actual contiene 22 migraciones; esta actualización documental no volvió a ejecutar el reset ni las pruebas. La historia aplicada conserva una vista temporal de desarrollo en una migración temprana, pero la migración final `20261029161826` la elimina; el esquema final no contiene vistas. Este registro local no prueba la disponibilidad actual de Supabase Cloud.
 
 Supabase Auth conserva identidades fuera de estas tablas. No se agrega una tabla local de usuarios o roles.
 
@@ -416,7 +418,7 @@ Un `content` referenciado por una publicación —incluso eliminada— se conser
 
 ## 9. Almacenamiento y resolución de URLs
 
-Vercel Blob es el proveedor inicial elegido. La elección no promete gratuidad, cuotas, precios, disponibilidad de un modo de acceso ni comportamiento entre proveedores. Los términos comerciales, la disponibilidad y los detalles del SDK deben verificarse antes de integrar.
+Vercel Blob es el proveedor inicial elegido. La elección no promete gratuidad, cuotas, precios, disponibilidad de un modo de acceso ni comportamiento entre proveedores. Los términos comerciales, la disponibilidad, la configuración y la operación productiva deben verificarse antes de depender del proveedor.
 
 ### Límite del adaptador
 
@@ -459,22 +461,20 @@ Las imágenes del MVP usan URLs públicas. RLS protege filas y operaciones, pero
 - Ocultar controles en frontend y configurar CORS no constituyen autorización.
 - Una clave privilegiada, si una implementación futura la requiere y justifica, permanece exclusivamente del lado servidor y nunca se expone con prefijos públicos.
 
-La base local tiene políticas, grants, `read_publications`, borrado lógico protegido y configuración privada para un subject exacto. Ese singleton conserva `editor_subject = NULL`: no hay identidad real provisionada, credenciales ni recuperación, y el acceso editorial falla cerrado. Las pruebas SQL positivas y negativas usan subjects sintéticos transaccionales con rollback. Todavía deben probarse la frontera HTTP y los servicios Auth reales; no alcanza con validar un JWT.
+La base local tiene políticas, grants, `read_publications`, borrado lógico protegido y configuración privada para un subject exacto. Las migraciones conservan `editor_subject = NULL` como default fail-closed y las pruebas SQL positivas y negativas usan subjects sintéticos transaccionales con rollback. El equipo informó una identidad real provisionada y signup cerrado en Supabase Cloud, pero esa configuración externa y el flujo de recuperación no fueron revalidados en esta actualización. La presencia de las funciones Edge en el repositorio tampoco sustituye la verificación vigente de Auth, autorización y endpoints en el entorno externo; no alcanza con validar un JWT.
 
 ## 11. Límites de implementación y decisiones futuras
 
-Las decisiones de producto y arquitectura de este contrato están cerradas para el MVP. Siguen pendientes de trabajo, no de aprobación retroactiva:
+Las decisiones de producto y arquitectura de este contrato están cerradas para el MVP. El código de las tres funciones Edge ya existe; eso no cambia las ocho acciones ni convierte `read_publications` en una novena. Los límites y verificaciones vigentes son:
 
-1. implementar y revisar las tres funciones Edge sin convertir `read_publications` en una novena acción;
-2. definir el catálogo concreto de errores sin cambiar las ocho acciones exitosas;
-3. provisionar de forma segura la identidad editora y configurar signup y recuperación según el contrato;
-4. verificar términos comerciales, disponibilidad, permisos y SDK vigente de Vercel Blob antes de integrar;
-5. comprobar con pruebas HTTP e integración real que Auth, las URLs públicas y las operaciones del proveedor se comportan como exige el contrato;
-6. decidir sólo si aparece una necesidad demostrada cómo observar y limpiar contenido verdaderamente huérfano;
-7. tratar recuperación administrativa, papelera y purga física como capacidades futuras fuera del MVP;
-8. elegir la tecnología y el recorrido del frontend en las etapas posteriores del plan.
+1. mantener el catálogo concreto de errores dentro de las ocho acciones exitosas;
+2. revalidar Supabase Cloud, Auth, autorización y endpoints antes de depender de su estado informado;
+3. verificar términos, disponibilidad, permisos, configuración y operación productiva de Vercel Blob;
+4. decidir sólo si aparece una necesidad demostrada cómo observar y limpiar contenido verdaderamente huérfano;
+5. tratar recuperación administrativa, papelera y purga física como capacidades futuras fuera del MVP;
+6. crear el frontend nuevo con React + Vite según el [stack vigente](../development/technology-stack.md); `apps/web` todavía no existe.
 
-La base desplegada legacy permanece sin verificar y no condiciona estas decisiones aprobadas.
+El frontend legacy adaptado y el backend Cloud fueron informados por el equipo, no revalidados en esta actualización. La base legacy permanece como evidencia histórica y no condiciona estas decisiones aprobadas.
 
 ## 12. Revisión humana y uso permitido
 
@@ -491,19 +491,16 @@ La base desplegada legacy permanece sin verificar y no condiciona estas decision
 - [x] Vercel Blob inicial, URLs públicas y adaptador genuino de almacenamiento.
 - [x] Exclusión intencional de vistas de base de datos, contador de vistas y enlace independiente de publicación.
 
-### Implementación verificada de base local
+### Evidencia de implementación conservada
 
-- [x] Servicios locales usados para reconstruir la base desde cero con 21 migraciones.
-- [x] Seed sintético aplicado con una publicación pública, una draft y una eliminada lógicamente.
-- [x] Tablas, constraints, índices, grants, RLS y autorización por subject exacto implementados.
-- [x] Cinco archivos y 52 pruebas de base aprobados; lint local sin errores ni advertencias.
+- [x] Corte histórico local: reconstrucción desde cero con 21 migraciones y seed sintético.
+- [x] Corte histórico local: tablas, constraints, índices, grants, RLS y autorización por subject exacto verificados con cinco archivos y 52 pruebas de base; lint sin hallazgos.
+- [x] Inventario actual: 22 migraciones versionadas y las tres Edge Functions de las ocho operaciones presentes en el repositorio.
 
-### Implementación todavía pendiente
+### Estado externo y trabajo pendiente
 
-- [ ] Identidad editora real provisionada y configuración Auth endurecida, incluido signup y recuperación.
-- [ ] Tres funciones Edge y las ocho operaciones HTTP implementadas y probadas.
-- [ ] Integración con Vercel Blob verificada con términos y SDK vigentes.
-- [ ] Pruebas HTTP, Edge, Blob y de integración real ejecutadas.
-- [ ] Frontend, vínculo Cloud y despliegue real verificados.
+- [ ] Revalidar Supabase Cloud, la identidad editora, signup, recuperación y los endpoints informados por el equipo.
+- [ ] Verificar la configuración y operación productiva de Vercel Blob.
+- [ ] Crear el frontend nuevo React + Vite bajo `apps/web` y validar su integración; hoy no existe.
 
-Este documento sigue siendo el contrato de diseño aprobado. Puede citar la implementación local de base verificada, pero no debe presentarla como API existente, Auth configurado, proveedor integrado, capacidad desplegada ni autorización para continuar o publicar.
+Este documento sigue siendo el contrato de diseño aprobado. La evidencia local y los reportes externos no autorizan continuar, operar servicios ni publicar, y no deben presentarse como disponibilidad actual sin la revalidación indicada en el [handoff para IA](./ai-handoff.md).

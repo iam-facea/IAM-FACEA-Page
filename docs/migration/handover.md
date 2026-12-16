@@ -1,6 +1,6 @@
 # Handover de configuración documental
 
-Este documento permite retomar el trabajo sin convertir la preparación en autorización de desarrollo. La fuente activa del rumbo es el [plan canónico](./migration-plan.md); una sesión nueva debe comenzar con el [handoff para IA](./ai-handoff.md). El antiguo plan del workspace original ya es un puntero a este repositorio, no otro plan activo.
+Este documento conserva el handover de una etapa anterior sin convertirlo en autorización de desarrollo. Sus ramas, hashes y pendientes describen cortes históricos. La reentrada vigente comienza con el [handoff para IA](./ai-handoff.md), y las decisiones actuales del frontend están en el [stack tecnológico](../development/technology-stack.md). El [plan canónico](./migration-plan.md) sigue siendo la guía completa.
 
 ## Punto de reentrada
 
@@ -14,50 +14,49 @@ Este documento permite retomar el trabajo sin convertir la preparación en autor
 | Entrega del issue #3 | Sin push, PR ni merge; no existe permiso vigente de entrega pública ni de cierre del issue |
 | `main` y rama por defecto | Fuera del alcance; no deben modificarse |
 
-La autorización vigente cubre únicamente el cierre documental local que ejecuta el padre. No autoriza commits, publicación, despliegue, cambios en `main` ni continuación funcional. Las autorizaciones históricas no se heredan.
+En ese corte, la autorización cubría únicamente el cierre documental local ejecutado por el padre. No autorizaba commits, publicación, despliegue, cambios en `main` ni continuación funcional. Esa autorización histórica no se hereda.
 
 La raíz para una nueva sesión de IA es `<workspace>/iam-facea-page`, no el contenedor padre ni el workspace legacy. La [guía de entorno local](../development/local-environment.md) describe por separado una ubicación hermana propuesta para borradores HTML.
 
 ## Qué ya está preparado
 
 - El baseline documental inicial se publicó como `a13911e`; es una referencia inicial, no una prueba del estado Git actual.
-- La rama `feat/db-publications-schema` conserva el trabajo local del issue #3 sobre `HEAD` `8d7c54b`; todos sus archivos de implementación continúan sin commit y sin entrega pública.
+- La rama `feat/db-publications-schema` conservaba el trabajo local del issue #3 sobre `HEAD` `8d7c54b`; ese registro no demuestra la ubicación ni el estado actual de esos archivos.
 - La Etapa 3 preservó 75 snapshots (119.057.926 bytes) con hashes verificados. El manifest local tiene SHA256 `1c4de26d6cd386b0c74c5ad47f8389661ffb89bdd6a8d215c25561080f90955c`.
 - Los snapshots, el inventario, el manifest y cinco copias históricas están ignorados y permanecen locales; sus wrappers públicos conservan la procedencia.
 - La [guía legacy](./legacy-reference.md) fijó los repositorios Front y C# mediante commits; el código no fue copiado al producto.
 - Históricamente, Supabase CLI oficial `2.122.0` y Docker habían sido observados y `supabase init` sólo había dejado configuración inicial.
-- En el cierre local del issue #3 se observaron servicios activos y una reconstrucción desde cero que aplicó 21 migraciones y un seed de tres publicaciones sintéticas. La suite pasó 5 archivos y 52 pruebas, y el lint local no informó hallazgos.
+- En el cierre local del issue #3 se observaron servicios activos y una reconstrucción desde cero que aplicó 21 migraciones y un seed de tres publicaciones sintéticas. La suite pasó 5 archivos y 52 pruebas, y el lint local no informó hallazgos. Ese corte no describe por sí solo el árbol actual.
 - `supabase/config.toml` permanece ignorado, conservó el hash `5b6b9cd73093e7f66aadfbc7c996b825ffb4ad98` y no fue endurecido para producción.
-- El contrato de publicaciones MVP aprueba CRUD, dos tablas, ocho operaciones, tres funciones Edge, Auth para una identidad editora y Vercel Blob. Sólo su tramo de base local está implementado.
+- El contrato de publicaciones MVP aprueba CRUD, dos tablas, ocho operaciones, tres funciones Edge, Auth para una identidad editora y Vercel Blob. El árbol actual contiene 22 migraciones versionadas y las tres Edge Functions; Supabase Cloud y Auth fueron informados por el equipo, no revalidados, y la operación productiva de Blob sigue sin verificación.
 - El plan original y cuatro logs de tareas completadas se conservaron byte a byte. El [wrapper del historial](./work-history/README.md) registra sus hashes sin convertirlos en instrucciones públicas.
 
 Los ejecutables instalados en directorios personales y la configuración de `PATH` pertenecen a cada máquina: no están versionados ni forman parte del repositorio.
 
 ## Qué está implementado y qué sigue pendiente
 
-La base local implementa las dos tablas, constraints, índices, grants, RLS por subject exacto, seed sintético, borrado lógico y `read_publications`. Este helper devuelve la proyección pública de seis campos con límite `1–50`, cursor o lookup por id; no es un endpoint ni amplía las ocho operaciones HTTP aprobadas. La configuración editora permanece en `NULL`, no hay usuarios reales en `auth.users` y los fixtures Auth de prueba siempre hacen rollback.
+La base local implementa las dos tablas, constraints, índices, grants, RLS por subject exacto, seed sintético, borrado lógico y `read_publications`. Este helper devuelve la proyección pública de seis campos con límite `1–50`, cursor o lookup por id; no es un endpoint ni amplía las ocho operaciones HTTP aprobadas. Las migraciones conservan la configuración editora en `NULL` como default fail-closed y los fixtures Auth de prueba hacen rollback.
 
-Siguen sin implementarse:
+El repositorio contiene 22 migraciones versionadas y las tres funciones Edge `publications`, `editor-publications` e `images`. El equipo informó el backend desplegado en Supabase Cloud, Auth configurado y una interfaz legacy React + Vite adaptada; esta actualización no revalidó disponibilidad, configuración ni versión de esos servicios.
 
-- las tres funciones Edge `publications`, `editor-publications` e `images`;
-- Supabase Auth real con provisión administrativa, signup deshabilitado y recuperación;
-- Vercel Blob y el adaptador de almacenamiento;
-- pruebas del contrato HTTP, Edge, Blob e integración real;
-- frontend, vínculo Cloud, hardening de configuración y despliegue.
+Siguen pendientes o requieren evidencia vigente:
 
-La tecnología del frontend y el recorrido de la Etapa 6 siguen pendientes. No copies la arquitectura C#, sus contratos o su esquema: permanecen como evidencia histórica.
+- revalidar Supabase Cloud, Auth, autorización y endpoints antes de depender de ellos;
+- verificar la configuración y operación productiva de Vercel Blob;
+- crear el frontend nuevo React + Vite: `apps/web` todavía no existe;
+- definir y ejecutar los controles reales de ese frontend cuando se cree.
 
-## Política de ramas acordada
+No copies la arquitectura C#, sus contratos o su esquema: permanecen como evidencia histórica.
 
-`main` es estable y no participa de este cierre. `feat/db-publications-schema` es la rama local del issue #3; no existe autorización vigente para commit, push, PR o merge. `develop` continúa como rama de integración prevista, pero cualquier destino efectivo debe verificarse y aprobarse. No se debe afirmar entrega sin evidencia.
+## Política de ramas registrada en ese corte
+
+`main` quedaba estable y fuera de aquel cierre. `feat/db-publications-schema` era la rama local registrada para el issue #3, sin autorización vigente para commit, push, PR o merge. `develop` figuraba como integración prevista. Este antecedente no prueba la rama ni el worktree actuales: verificá Git al reingresar y no afirmes una entrega sin evidencia.
 
 ## Cambio de planificación aceptado
 
-La Etapa 6 separa **6.1, elegir el camino**, de **6.2, ejecutar un puente de aprendizaje sólo si fue elegido**. Es válido omitir 6.2 e ir directamente a la Etapa 7; el puente nunca es un prerrequisito.
+La Etapa 6 separó **6.1, elegir el camino**, de **6.2, ejecutar un puente de aprendizaje sólo si fue elegido**. El puente nunca fue un prerrequisito. Después se confirmó React + Vite para el frontend nuevo; la secuencia vigente está en la [hoja de ruta de implementación](../product/implementation-roadmap.md).
 
-La Etapa 7 construirá el frontend definitivo desde cero con la tecnología que se decida. Esto no impide incorporar deliberadamente assets, contenido o referencias revisadas, pero sí evita heredar automáticamente la aplicación legacy o un puente temporal.
-
-Este cambio sólo aclara el plan. No se eligió ni implementó el puente, no se creó el frontend definitivo y no se autorizó ningún despliegue.
+El frontend definitivo se construirá desde cero. Esto no impide incorporar deliberadamente assets, contenido o referencias revisadas, pero sí evita heredar automáticamente la aplicación legacy o un puente temporal. `apps/web` todavía no existe y ningún reporte histórico autoriza crearlo o desplegarlo.
 
 ## Cómo continuar con seguridad
 
@@ -67,18 +66,18 @@ Este cambio sólo aclara el plan. No se eligió ni implementó el puente, no se 
 4. En la primera respuesta, resumí lo hecho, lo pendiente y el estado Git; después pedí el próximo alcance antes de escribir.
 5. Si el cierre local del issue #3 ya fue revisado, pedí un alcance nuevo antes de commit, publicación o trabajo en las capacidades pendientes.
 
-## Límite de la compuerta actual
+## Límite de la compuerta registrada
 
-El cierre actual alinea el subconjunto documental activo con la base local verificada sin autorizar su publicación. Las exclusiones reducen el riesgo de publicar material local, pero un `.gitignore` sólo afecta archivos no seguidos: no audita seguridad, no elimina contenido ya versionado y no purga historial.
+Aquel cierre alineó el subconjunto documental activo con la base local verificada sin autorizar su publicación. Las exclusiones reducen el riesgo de publicar material local, pero un `.gitignore` sólo afecta archivos no seguidos: no audita seguridad, no elimina contenido ya versionado y no purga historial.
 
 No se realizó la revisión semántica o funcional de los 75 snapshots, PDFs, diagramas, contratos, prompts ni materiales legacy. Tampoco se aprobó su publicación. Evaluar si cada elemento se conserva como evidencia, se adapta o no se usa, y crear o actualizar documentación activa según requisitos validados, sigue siendo trabajo de la Etapa 10.
 
 El [estado de migración](./migration-status.md), el [contrato aprobado de publicaciones MVP](./mvp-publications-contract-proposal.md), la [guía de referencias legacy](./legacy-reference.md), el [entorno local](../development/local-environment.md) y la [guía de Supabase](../../supabase/README.md) completan el contexto público. Los archivos locales ignorados son opcionales para tareas expresamente autorizadas y nunca deben cargarse o ejecutarse automáticamente.
 
-## Key Learnings
+## Aprendizajes clave
 
-1. La base local de publicaciones tiene veintiuna migraciones verificadas y cincuenta y dos pruebas aprobadas.
+1. El cierre local del issue #3 verificó históricamente 21 migraciones y 52 pruebas; el árbol actual versiona 22 migraciones.
 2. El helper SQL público no implementa un endpoint ni agrega una novena operación.
-3. La autorización editorial falla cerrada porque el subject real continúa sin provisionar.
-4. Las funciones Edge, Auth real, Blob, frontend, Cloud y despliegue siguen pendientes.
-5. Todo el trabajo del issue tres permanece local, sin commit ni permiso de publicación.
+3. Las tres Edge Functions existen en el repositorio; Cloud, Auth y el frontend legacy adaptado fueron informados por el equipo, no revalidados en esta actualización.
+4. La operación productiva de Vercel Blob sigue sin verificación y el frontend nuevo React + Vite no existe bajo `apps/web`.
+5. Las ramas, hashes y permisos del issue #3 son antecedentes: el estado Git y cualquier autorización deben observarse de nuevo.

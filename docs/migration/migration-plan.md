@@ -16,9 +16,9 @@ El traspaso documental sólo termina la preparación organizativa de la sesión 
 | Ubicación del producto | Confirmada: `<workspace>/iam-facea-page`, dentro de un contenedor local no versionado |
 | Conservar el workspace original durante la transición | Recomendado; el cambio de punto de trabajo lo realiza la persona usuaria después del traspaso |
 | Mantener el backend C# fuera del monorepo como referencia | Recomendado; consultar mediante la [guía fijada](./legacy-reference.md) |
-| Construir el frontend definitivo desde cero | Decidido; la tecnología sigue pendiente |
-| Primera capacidad: publicaciones MVP | Diseño aprobado; base local implementada y verificada, mientras funciones Edge, Auth real, Blob, HTTP y despliegue siguen pendientes |
-| Elegir Vite, Next.js u otra tecnología adecuada | Pendiente; no bloquea el contrato backend aprobado |
+| Construir el frontend definitivo desde cero | Decidido; **corte histórico:** la tecnología seguía pendiente en esta tabla. React + Vite fue confirmado después en el [stack vigente](../development/technology-stack.md). |
+| Primera capacidad: publicaciones MVP | Diseño aprobado; el repositorio contiene 22 migraciones versionadas y tres Edge Functions. Cloud, Auth y el frontend legacy adaptado fueron informados por el equipo, no revalidados en esta actualización; Blob productivo sigue sin verificación. |
+| Elegir Vite, Next.js u otra tecnología adecuada | Resuelto después de este corte: React + Vite. Las librerías y piezas provisionales continúan abiertas. |
 | Realizar un puente temporal de aprendizaje | Opcional; sólo si aporta evidencia útil antes del frontend definitivo |
 
 ## Reglas para preservar el contexto
@@ -46,14 +46,14 @@ La estructura muestra el límite actual y los lugares previstos; no implica que 
 └── iam-facea-page/                             # Este repo Git del producto
     ├── README.md
     ├── AGENTS.md
-    ├── CONTEXT.md
+    ├── GLOSSARY.md
     ├── apps/
     │   └── web/                               # Futuro; crear tras elegir frontend
     ├── supabase/
     │   ├── config.toml                        # Sólo local; excluida de la entrega actual
-    │   ├── migrations/                        # 22 migraciones locales de la base de publicaciones
+    │   ├── migrations/                        # 22 migraciones versionadas de publicaciones
     │   ├── seed.sql                           # Tres fixtures sintéticos de desarrollo
-    │   ├── functions/                         # Edge Functions (images implementada con tests)
+    │   ├── functions/                         # Tres Edge Functions implementadas con tests
     │   └── tests/                             # Cinco archivos pgTAP de base
     ├── docs/
     │   ├── product/                           # Futuro; tras validar requisitos
@@ -148,7 +148,7 @@ Este registro es histórico y no reemplaza una nueva comprobación:
 
 ## Etapa 5 — Preparar Supabase y migrar publicaciones MVP
 
-La disponibilidad previa de Supabase CLI 2.122.0 y Docker, y la ejecución de `supabase init`, son antecedentes históricos. En el cierre local del issue #3 se observaron la misma CLI y los servicios locales en ejecución; una reconstrucción desde cero aplicó las 20 migraciones y el seed. `supabase/config.toml` permaneció ignorado, conservó el hash `5b6b9cd73093e7f66aadfbc7c996b825ffb4ad98` y no recibió hardening de servicio.
+La disponibilidad previa de Supabase CLI 2.122.0 y Docker, y la ejecución de `supabase init`, son antecedentes históricos. **Corte del cierre local del issue #3:** se observaron la misma CLI y los servicios locales en ejecución; una reconstrucción desde cero aplicó las 20 migraciones disponibles entonces y el seed. `supabase/config.toml` permaneció ignorado, conservó el hash `5b6b9cd73093e7f66aadfbc7c996b825ffb4ad98` y no recibió hardening de servicio. La historia versionada actual contiene 22 migraciones; la diferencia refleja trabajo posterior, no invalida aquel registro.
 
 ### Diseño aprobado
 
@@ -166,6 +166,8 @@ El detalle normativo está en el [contrato aprobado de publicaciones MVP](./mvp-
 
 ### Implementación por completar
 
+> **Corte de seguimiento:** estas marcas conservan el avance registrado de la Etapa 5. La presencia local puede comprobarse en el repositorio; los estados de Supabase Cloud, Auth y frontend legacy son informados por el equipo y no fueron revalidados en vivo durante esta actualización. Vercel Blob productivo permanece sin verificar.
+
 - [x] Iniciar los servicios locales con autorización y reconstruir la base desde cero.
 - [x] Crear y aplicar 22 migraciones y un seed sintético para las dos tablas aprobadas y RPCs de Edge.
 - [x] Implementar grants, políticas RLS, subject editor exacto con default `NULL` y borrado lógico protegido.
@@ -177,10 +179,10 @@ El detalle normativo está en el [contrato aprobado de publicaciones MVP](./mvp-
 - [ ] Integrar Vercel Blob después de verificar términos, disponibilidad, permisos y SDK vigentes en producción.
 - [x] Crear y ejecutar pruebas de Deno para la función Edge de imágenes y sus adaptadores.
 - [x] Crear y ejecutar pruebas de las funciones Edge de publicaciones (#5).
-- [x] Desplegar backend y Edge Functions en Supabase Cloud y verificar endpoints en vivo.
-- [x] Verificar despliegue y diferencias respecto del legacy; actualizar `migration-status.md` con evidencia.
+- [x] Desplegar backend y Edge Functions en Supabase Cloud y verificar endpoints en vivo, según el corte informado por el equipo.
+- [x] Verificar despliegue y diferencias respecto del legacy; actualizar `migration-status.md` con la evidencia de ese corte.
 
-**Estado actual:** la capacidad de backend del MVP de publicaciones está completamente implementada, probada y desplegada en Supabase Cloud (`cpeeairlzggsxbhurdas`). Cuenta con 22 migraciones aplicadas, tablas `content` y `publication`, triggers de seguridad, RLS, funciones RPC, y las 3 Edge Functions (`publications`, `editor-publications`, `images`) respondiendo en vivo. La identidad editora real fue aprovisionada administrativamente (`cee551c9-bb24-4fdb-9155-7dd0b4bd41ad`), el registro abierto fue deshabilitado y `get_editor_subject()` resuelve el UUID exacto. Resta configurar el token de servidor de Vercel Blob para cargas de imágenes productivas y avanzar hacia el desarrollo del frontend (Etapas 6 y 7).
+**Estado informado por el equipo — no revalidado en esta actualización:** la capacidad de backend del MVP de publicaciones fue reportada como implementada, probada y desplegada en Supabase Cloud (referencia de proyecto ilustrativa: `<supabase-project-ref>`), con 22 migraciones aplicadas, tablas `content` y `publication`, seguridad, RLS, RPCs, tres Edge Functions e identidad editora aprovisionada. No se ejecutaron comprobaciones remotas para afirmar que esos servicios continúan disponibles o con la misma configuración. La operación productiva de Vercel Blob sigue sin verificarse y el frontend nuevo bajo `apps/` no existe.
 
 **Criterio de diseño:** el legacy es evidencia histórica; el esquema y contrato nuevos no copian su arquitectura, ids, rutas, almacenamiento ni autorización.
 
@@ -188,7 +190,7 @@ El detalle normativo está en el [contrato aprobado de publicaciones MVP](./mvp-
 
 ## Etapa 6 — Elegir el recorrido hacia el frontend definitivo
 
-La Etapa 6 decide el camino, no la tecnología final. Ir directamente a la Etapa 7 es una opción completa y legítima; el puente de la sección 6.2 sólo se realiza si antes demuestra un valor de aprendizaje o despliegue mayor que su costo como trabajo descartable.
+**Corte histórico de planificación:** la Etapa 6 separó la elección del recorrido de la tecnología. La decisión tecnológica posterior confirmó React + Vite; el recorrido vigente del MVP inmediato está en la [hoja de ruta](../product/implementation-roadmap.md). El puente de la sección 6.2 sólo se realiza si demuestra un valor de aprendizaje o despliegue mayor que su costo como trabajo descartable.
 
 ### 6.1 — Elegir el camino
 
@@ -216,6 +218,8 @@ La cuarentena documental existente no queda habilitada para publicación por ele
 **Resultado esperado:** una decisión explícita entre avanzar directamente al frontend definitivo o realizar un experimento temporal, acotado y retirado después de producir evidencia.
 
 ## Etapa 7 — Construir el frontend definitivo desde cero
+
+> **Corte histórico del checklist:** estos dos ítems registran cómo se formuló originalmente la etapa; no son la fuente vigente de la decisión. React + Vite ya está confirmado en el [stack tecnológico](../development/technology-stack.md), mientras `apps/web` sigue sin existir.
 
 - [ ] Evaluar Vite, Next.js u otra tecnología según SEO, rendering, i18n, autenticación, hosting y mantenimiento.
 - [ ] Registrar la decisión tecnológica y sus motivos.
@@ -251,9 +255,9 @@ La cuarentena documental existente no queda habilitada para publicación por ele
 
 ## Próximo paso
 
-Las Etapas 3 y 4 conservan evidencia local y la Etapa 5 tiene su tramo de base implementado y verificado. El padre debe revisar el diff del issue #3 y decidir por separado cualquier commit o entrega. Después, las funciones Edge, Auth real, recuperación, Vercel Blob, pruebas HTTP, frontend y despliegue requieren nuevos alcances; no se deducen de la base local.
+**Corte histórico del issue #3:** la revisión del diff de base, la rama `feat/db-publications-schema`, `8d7c54b` y el baseline `a13911e` describen aquella reentrada; no prueban la rama, el `HEAD`, el worktree ni la entrega actuales. Tampoco deben usarse para afirmar que Edge Functions, Auth, Cloud o el frontend legacy siguen operativos.
 
-El baseline público conocido continúa siendo `a13911eaf10b59a0e3587d0f44fa4ee75c870109`; no prueba el `HEAD` actual. La implementación está local y sin commit sobre `feat/db-publications-schema`, cuyo `HEAD` observado es `8d7c54b`. No hubo push, PR ni merge del issue #3 y no existe permiso de entrega pública. `main` queda intacta. La cuarentena histórica permanece ignorada y no está aprobada para publicación.
+La continuidad vigente está en la [hoja de ruta de implementación](../product/implementation-roadmap.md) y el [handoff para IA](./ai-handoff.md): inspeccionar Git, revalidar el backend Cloud, el frontend legacy adaptado y Vercel Blob antes de depender de ellos, y luego crear el frontend nuevo React + Vite bajo un alcance autorizado. La cuarentena histórica permanece ignorada y no está aprobada para publicación.
 
 ## Registro de avances
 
@@ -267,7 +271,7 @@ El baseline público conocido continúa siendo `a13911eaf10b59a0e3587d0f44fa4ee7
 | Etapa 5 — base de publicaciones local | Reconstrucción de 22 migraciones, seed de tres publicaciones, 5 archivos/52 pruebas y lint sin hallazgos | Issue #3 y [guía de Supabase](../../supabase/README.md) |
 | Etapa 5 — almacenamiento y función images | StorageAdapter desacoplado, adaptadores Memory/Blob, validador de imágenes y Edge Function images con 46 tests Deno | Issue #4 y [guía de Supabase](../../supabase/README.md) |
 | Etapa 5 — Edge Functions de publicaciones | Funciones Edge publications y editor-publications implementando las 7 acciones de publicaciones con 110 tests Deno totales | Issue #5 y [guía de Supabase](../../supabase/README.md) |
-| Etapa 5 — Despliegue en Supabase Cloud | 22 migraciones, 3 Edge Functions en vivo, provisión de editor Auth y cierre de signup abierto | Proyecto `cpeeairlzggsxbhurdas`, smoke tests 200/401/404 y [guía de despliegue](../development/supabase-cloud-deployment.md) |
+| Etapa 5 — Despliegue en Supabase Cloud | Estado informado por el equipo: 22 migraciones, 3 Edge Functions, editor Auth y signup cerrado; no revalidado en esta actualización | Proyecto `<supabase-project-ref>` (placeholder ilustrativo), smoke tests históricos 200/401/404 y [guía de despliegue](../development/supabase-cloud-deployment.md) |
 | Traspaso documental | Plan activo y continuidad en el monorepo; cinco copias previas verificadas; workspace original reducido a un puntero | [handover](./handover.md) y [handoff para IA](./ai-handoff.md) |
 
 ## Etapa 10 — Refinar y consolidar documentación

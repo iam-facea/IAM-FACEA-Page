@@ -1,6 +1,6 @@
 # Instrucciones para agentes
 
-Este repositorio todavía no tiene runtime de aplicación ni frontend. La base local de publicaciones sí tiene una implementación verificada; antes de proponer o editar, comprobá qué existe realmente y separá ese estado actual de las observaciones históricas. No deduzcas herramientas, comandos, decisiones ni autorización a partir de la estructura futura.
+Este repositorio todavía no contiene el frontend nuevo ni un runtime de aplicación bajo `apps/`. La base de publicaciones y las tres Supabase Edge Functions existen en el código local; antes de proponer o editar, comprobá qué existe realmente y separá ese estado actual de las observaciones históricas y de los estados informados por el equipo. No deduzcas herramientas, comandos, decisiones ni autorización a partir de la estructura futura.
 
 ## Lectura obligatoria
 
@@ -8,22 +8,37 @@ Leé y confirmá que pudiste cargar, en este orden:
 
 1. [AGENTS.md](./AGENTS.md): estas reglas.
 2. [README](./README.md): alcance y estado actual.
-3. [Glosario](./CONTEXT.md): lenguaje permitido del dominio.
-4. [Arquitectura](./docs/architecture/overview.md): límites y evolución prevista.
-5. [ADR del monorepo](./docs/adr/0001-product-monorepo.md): decisión y tradeoffs.
-6. [Flujo de desarrollo](./docs/development/workflow.md): ramas, secuencia y controles.
-7. [Entorno local](./docs/development/local-environment.md): observaciones históricas y rutas portables.
-8. [Plan canónico de migración](./docs/migration/migration-plan.md): las diez etapas y sus estados reales.
-9. [Estado de migración](./docs/migration/migration-status.md): integridad y revisiones pendientes.
-10. [Referencias legacy](./docs/migration/legacy-reference.md): evidencia externa fijada.
-11. [Contrato histórico del backend legacy](./docs/migration/legacy-backend-contract.md): descripción aprobada de evidencia, no diseño nuevo.
-12. [Contrato aprobado de publicaciones MVP](./docs/migration/mvp-publications-contract-proposal.md): diseño vigente y estado de su implementación local parcial.
-13. [Handover](./docs/migration/handover.md): raíz de reentrada, límites y próximos pasos autorizables.
-14. [Operaciones locales de Supabase](./supabase/README.md): esquema, controles, seed, pruebas y límites verificados de la base local; la configuración local sigue excluida.
+3. [Glosario](./GLOSSARY.md): lenguaje permitido del dominio.
+4. [Screen Map](./docs/product/screen-map-iam-facea.md): fuente principal de requisitos funcionales, pantallas, roles y flujos del producto.
+5. [Stack tecnológico](./docs/development/technology-stack.md): React + Vite confirmado para el frontend nuevo y librerías todavía abiertas o provisionales.
+6. [Hoja de ruta](./docs/product/implementation-roadmap.md): alcance del MVP y orden macro de implementación.
+7. [Arquitectura](./docs/architecture/overview.md): límites y evolución prevista.
+8. [ADR del monorepo](./docs/adr/0001-product-monorepo.md): decisión y tradeoffs.
+9. [Flujo de desarrollo](./docs/development/workflow.md): ramas, secuencia y controles.
+10. [Entorno local](./docs/development/local-environment.md): observaciones históricas y rutas portables.
+11. [Plan canónico de migración](./docs/migration/migration-plan.md): las diez etapas y sus estados documentados.
+12. [Estado de migración](./docs/migration/migration-status.md): integridad y revisiones pendientes registradas.
+13. [Referencias legacy](./docs/migration/legacy-reference.md): evidencia externa fijada.
+14. [Contrato histórico del backend legacy](./docs/migration/legacy-backend-contract.md): descripción aprobada de evidencia, no diseño nuevo.
+15. [Contrato aprobado de publicaciones MVP](./docs/migration/mvp-publications-contract-proposal.md): contrato vigente del backend de publicaciones y sus límites.
+16. [Handover](./docs/migration/handover.md): raíz de reentrada, límites y antecedentes de continuidad.
+17. [Operaciones de Supabase](./supabase/README.md): implementación local, controles, seed, pruebas y límites; la configuración local sigue excluida.
 
-Para una sesión nueva, usá además el [handoff para IA](./docs/migration/ai-handoff.md), que contiene un prompt copiable y este mismo orden. Si existe localmente y el alcance corresponde al issue #3, `odd/tasks/db-publications-schema.md` aporta evidencia de la unidad actual, pero es opcional y no forma parte de la publicación.
+Cuando las fuentes difieran, usá el Screen Map para requisitos de producto, el stack para decisiones tecnológicas y la hoja de ruta para el alcance y orden del MVP. Los documentos de migración y handoff conservan antecedentes y evidencia con distintos cortes temporales: no conviertas un reporte histórico en estado actual ni lo uses para desplazar esas tres fuentes activas. No resuelvas una contradicción silenciosamente por antigüedad; señalala antes de implementar.
+
+Para una sesión nueva, usá además el [handoff para IA](./docs/migration/ai-handoff.md), que contiene un prompt copiable. Si existe localmente y el alcance corresponde al issue #3, `odd/tasks/db-publications-schema.md` aporta evidencia de esa unidad histórica, pero es opcional y no forma parte de la publicación.
 
 Si un archivo obligatorio falta o contradice otro, informalo antes de avanzar. No reemplaces esa verificación por supuestos ni inventes un runner de build o tests. Leer documentación no autoriza servicios, desarrollo, instalaciones, red, escrituras, commits ni publicación.
+
+## Agent skills
+
+### Tracker de issues
+
+GitHub Issues de `iam-facea/IAM-FACEA-Page` es el único tracker del repositorio. Consultá [`docs/agents/issue-tracker.md`](./docs/agents/issue-tracker.md) antes de operar sobre tickets.
+
+### Documentación de dominio
+
+El repositorio usa un único contexto de dominio con [`GLOSSARY.md`](./GLOSSARY.md) y ADRs en [`docs/adr/`](./docs/adr/). Consultá [`docs/agents/domain.md`](./docs/agents/domain.md) para las reglas de consumo y conflicto.
 
 ## Primera respuesta de una sesión nueva
 
@@ -57,7 +72,7 @@ No supongas que una autorización de publicación anterior sigue vigente, que `d
 
 ## Ramas
 
-`main` es la rama estable y permanece fuera de este cierre. `develop` es la rama de integración prevista, pero su estado remoto y cualquier merge deben verificarse, no suponerse. El último estado conocido del issue #3 es `feat/db-publications-schema` sobre `8d7c54b`, con cambios locales sin commit y sin permiso de entrega pública. No afirmes commit, push, PR, merge o cierre del issue hasta observar evidencia y autorización.
+`main` es la rama estable y permanece fuera de este cierre. `develop` es la rama de integración prevista, pero su estado remoto y cualquier merge deben verificarse, no suponerse. Un handoff histórico registró el issue #3 en `feat/db-publications-schema` sobre `8d7c54b`, con cambios locales sin commit y sin permiso de entrega pública; ese registro no describe automáticamente la rama actual. No afirmes commit, push, PR, merge o cierre del issue hasta observar evidencia y autorización.
 
 Las ramas `feat/*`, `fix/*` o `task/*` se crean desde la base acordada sólo cuando comienza su trabajo y no por adelantado. Cambiar la rama por defecto o modificar `main` exige una decisión separada.
 
@@ -65,8 +80,8 @@ Las ramas `feat/*`, `fix/*` o `task/*` se crean desde la base acordada sólo cua
 
 La autorización se aplica en el servidor y/o mediante RLS; ocultar controles en la interfaz no constituye autorización. Las migraciones compartidas deben conservar compatibilidad durante despliegues independientes y seguir un enfoque expand/contract.
 
-La configuración creada históricamente por `supabase init` no equivalía a runtime iniciado ni a configuración endurecida para producción. Posteriormente, la implementación local de la base de publicaciones fue reconstruida y verificada con 20 migraciones, seed sintético, RLS, grants y pruebas de base. `supabase/config.toml` permanece local, ignorado y sin hardening de servicio; no asumas que existe en un checkout público ni enlaces documentación hacia ese archivo.
+La configuración creada históricamente por `supabase init` no equivalía a runtime iniciado ni a configuración endurecida para producción. Un corte histórico posterior registró una reconstrucción de la base con 20 migraciones, seed sintético, RLS, grants y pruebas; consultá `supabase/README.md` y el árbol actual antes de atribuir vigencia a esa cifra. `supabase/config.toml` permanece local, ignorado y sin hardening de servicio; no asumas que existe en un checkout público ni enlaces documentación hacia ese archivo.
 
-El diseño de la primera capacidad está aprobado en el contrato de publicaciones MVP: esquema de dos tablas, ocho operaciones, tres funciones Edge, Auth para una única identidad editora, RLS y Vercel Blob como proveedor inicial. Sólo el tramo de base local está implementado y probado. No existen todavía funciones Edge, contrato HTTP probado, identidad real provisionada, flujo Auth, integración Blob, frontend, vínculo Cloud ni despliegue. La autorización de base compara el subject exacto y falla cerrada mientras la configuración editora permanezca en `NULL`; validar sólo un JWT u ocultar controles en la interfaz no constituye autorización.
+El diseño de la primera capacidad está aprobado en el contrato de publicaciones MVP: esquema de dos tablas, ocho operaciones, tres funciones Edge, Auth para una única identidad editora, RLS y Vercel Blob como proveedor inicial. La base y las tres Edge Functions existen en el código del repositorio, con los controles y pruebas documentados en `supabase/README.md`. El equipo informó un backend desplegado en Supabase y una interfaz legacy React + Vite adaptada a ese backend, pero ese estado externo no fue revalidado en la actualización documental actual y no debe presentarse como disponibilidad vigente. La operación productiva de Vercel Blob tampoco está verificada. El frontend nuevo del monorepo no existe todavía. Validar sólo un JWT u ocultar controles en la interfaz no constituye autorización.
 
 Documentá las verificaciones realmente ejecutadas. Si todavía no hay herramientas o runner, indicá que el control no aplica en vez de inventar un comando.

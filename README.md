@@ -1,6 +1,6 @@
 # IAM FACEA
 
-Repositorio independiente para evolucionar el producto web de IAM FACEA sin alterar los proyectos legados. El baseline documental inicial publicado es `a13911eaf10b59a0e3587d0f44fa4ee75c870109`; ese identificador no demuestra el `HEAD` actual. La rama `develop` fue creada localmente desde ese baseline para preparar el traspaso, pero su commit y publicación todavía deben comprobarse. No hay aplicación frontend, integración continua ni despliegue. Sí existe una implementación local verificada de la base de publicaciones; no equivale a un backend HTTP ni a una entrega pública.
+Repositorio independiente para evolucionar el producto web de IAM FACEA sin alterar los proyectos legados. El baseline documental inicial publicado es `a13911eaf10b59a0e3587d0f44fa4ee75c870109`; ese identificador y las ramas registradas en handoffs anteriores son antecedentes, no prueba del `HEAD` actual. El repositorio no contiene todavía el frontend nuevo bajo `apps/`, pero sí contiene la base de publicaciones y las tres Supabase Edge Functions. El equipo informó un backend desplegado en Supabase y una interfaz legacy React + Vite adaptada; esos estados externos no fueron revalidados durante esta actualización y no se presentan como disponibilidad actual verificada.
 
 ## Empezar por acá
 
@@ -12,19 +12,27 @@ Leer estos documentos no autoriza desarrollar, iniciar servicios, instalar, usar
 
 ## Estado actual
 
-- `main` conserva como baseline publicado conocido el commit inicial `a13911e`; no se modificó en esta preparación.
-- La implementación local del issue #3 está en `feat/db-publications-schema`, con `HEAD` observado en `8d7c54b` y cambios de Supabase todavía sin commit. No hubo push, PR ni merge del issue #3 y no existe permiso de entrega pública; `main` permanece fuera del alcance.
-- Este cierre actualiza sólo la documentación activa para reflejar la base local verificada. No autoriza publicación, no es una auditoría exhaustiva ni valida el archivo histórico de 119.057.926 bytes.
-- Los 75 snapshots, el inventario, el manifest, cinco copias históricas y los artefactos ODD permanecen locales e ignorados. Sus wrappers públicos conservan la procedencia sin exponer rutas personales.
-- `supabase init` generó configuración local en una sesión anterior. En el cierre local del issue #3 se verificaron servicios locales, 20 migraciones, dos tablas, seed sintético, grants, RLS, borrado lógico y 50 pruebas de base. `supabase/config.toml` sigue ignorado, conservó su contenido y sólo contiene defaults locales sin hardening. No hay identidad Auth real, funciones Edge, proveedor integrado ni vínculo Cloud.
-- El [contrato de publicaciones MVP](./docs/migration/mvp-publications-contract-proposal.md) sigue siendo el diseño vigente de ocho operaciones, tres funciones Edge, una identidad editora y Vercel Blob. La base local implementa sólo su tramo de datos y autorización SQL; `read_publications` es un helper SQL de seis campos para un consumidor futuro, no un endpoint ni una novena operación.
-- Vite, Next.js u otra tecnología siguen sin decidir. La Etapa 6.1 puede elegir avanzar directamente a la Etapa 7 o, de manera opcional, ejecutar 6.2; ninguna alternativa está implementada.
+- `apps/` sigue siendo una reserva documental: el frontend nuevo no fue creado.
+- React + Vite es la decisión confirmada para ese frontend. TypeScript, Node.js, npm, Supabase JS y las demás librerías siguen provisionales o abiertas hasta la planificación técnica.
+- `supabase/` contiene 22 migraciones, las tres Edge Functions del contrato de publicaciones y sus adaptadores. La [guía de Supabase](./supabase/README.md) registra pruebas locales previas; esta actualización documental no volvió a ejecutarlas.
+- El equipo informó el backend del MVP desplegado en Supabase Cloud y el frontend legacy React + Vite adaptado y desplegado en Render. No se realizaron comprobaciones remotas de disponibilidad, configuración o versión, por lo que esos datos siguen siendo reportes del equipo.
+- Vercel Blob continúa como proveedor inicial elegido, pero su operación productiva y sus credenciales no fueron verificadas en este corte.
+- El [contrato de publicaciones MVP](./docs/migration/mvp-publications-contract-proposal.md) conserva las ocho operaciones, tres funciones Edge y los controles de autorización aprobados. El [Screen Map](./docs/product/screen-map-iam-facea.md) cubre un horizonte funcional más amplio y la [hoja de ruta](./docs/product/implementation-roadmap.md) determina qué parte corresponde al MVP inmediato.
+- Los 75 snapshots, el inventario, el manifest, cinco copias históricas y los artefactos ODD permanecen locales e ignorados. Sus wrappers públicos conservan la procedencia sin convertirlos en requisitos actuales.
+- Las referencias a `a13911e`, `feat/db-publications-schema`, `8d7c54b` y al cierre del issue #3 describen cortes históricos de la migración. Verificá la rama y el worktree actuales antes de usarlas.
 
 Los proyectos Front y C# permanecen externos y de sólo lectura por defecto. No se copió su código: se consultan mediante la [guía de referencias fijadas](./docs/migration/legacy-reference.md).
 
 ## Autoridad documental
 
-La documentación activa de continuidad es:
+Para producto y trabajo nuevo, empezá por:
+
+- [Screen Map IAM FACEA](./docs/product/screen-map-iam-facea.md): requisitos funcionales, pantallas, roles y flujos;
+- [stack tecnológico](./docs/development/technology-stack.md): React + Vite confirmado y decisiones técnicas abiertas;
+- [hoja de ruta de implementación](./docs/product/implementation-roadmap.md): alcance del MVP y orden macro;
+- [glosario](./GLOSSARY.md): vocabulario canónico.
+
+La documentación activa de continuidad histórica y backend es:
 
 - [plan canónico de migración](./docs/migration/migration-plan.md);
 - [estado de migración](./docs/migration/migration-status.md);
@@ -42,11 +50,11 @@ El [historial de trabajo](./docs/migration/work-history/README.md) y el wrapper 
 <workspace>/
 ├── iam-facea-page/                 # este repositorio Git del producto
 │   ├── AGENTS.md
-│   ├── CONTEXT.md
+│   ├── GLOSSARY.md
 │   ├── README.md
-│   ├── apps/                       # reserva documental; sin aplicación
-│   ├── docs/                       # documentación activa y wrappers públicos
-│   └── supabase/                   # base local, migraciones, seed y tests; config ignorada
+│   ├── apps/                       # reserva documental; sin aplicación nueva
+│   ├── docs/                       # producto, agentes, desarrollo, migración y arquitectura
+│   └── supabase/                   # base, Edge Functions, migraciones, seed y tests; config ignorada
 └── ui-prototypes/                  # propuesta opcional; no creada
 ```
 
@@ -54,6 +62,6 @@ El [historial de trabajo](./docs/migration/work-history/README.md) y el wrapper 
 
 ## Próximo paso
 
-El padre debe revisar el diff local completo del issue #3, preservar `supabase/config.toml` fuera de la entrega y decidir por separado cualquier commit o publicación. No afirmar issue cerrado, push, PR ni merge sin evidencia y autorización nueva. La Etapa 5 continúa abierta: quedan las funciones Edge, el contrato HTTP, la identidad Auth real, recuperación, Vercel Blob, frontend, Cloud y despliegue.
+Seguí la [hoja de ruta](./docs/product/implementation-roadmap.md): antes de crear el frontend nuevo, revisá el backend actual con los checks disponibles y obtené evidencia vigente de los servicios externos de los que dependa el MVP. Después planificá el alcance inmediato sin adelantar las capacidades futuras del Screen Map. Crear la aplicación, instalar dependencias, iniciar servicios, operar sobre GitHub, hacer commit o publicar requiere autorización específica.
 
-El refinamiento semántico, funcional e histórico de las fuentes raw continúa en la Etapa 10. El contrato MVP aprobado no convierte el archivo legacy en normativa ni permite presentar la base local verificada como capacidad de producto desplegada.
+El refinamiento semántico, funcional e histórico de las fuentes raw continúa en la Etapa 10. El contrato MVP aprobado no convierte el archivo legacy en normativa, y los reportes del equipo sobre Supabase Cloud, Render o almacenamiento no sustituyen una verificación actual.

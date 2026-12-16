@@ -1,8 +1,8 @@
 # Estado de la migración documental
 
-El [plan canónico activo](./migration-plan.md) vive en este repositorio. El traspaso documental no completa el plan de producto: las Etapas 3 y 4 conservan evidencia local, la Etapa 5 tiene diseño aprobado y su tramo de base local verificado, y las Etapas 6 a 10 mantienen trabajo pendiente. El baseline público conocido es `a13911eaf10b59a0e3587d0f44fa4ee75c870109`; no se usa como prueba del `HEAD` actual.
+El [plan canónico activo](./migration-plan.md) vive en este repositorio. El traspaso documental no completa el plan de producto: las Etapas 3 y 4 conservan evidencia local y el repositorio contiene 22 migraciones versionadas y tres Edge Functions para la Etapa 5. El equipo informó el backend en Supabase Cloud y un frontend legacy React + Vite adaptado y en uso; esta actualización no revalidó esos servicios. Vercel Blob productivo tampoco está verificado, y el frontend nuevo React + Vite todavía no existe bajo `apps/`.
 
-La implementación del issue #3 está local y sin commit en `feat/db-publications-schema`, con `HEAD` observado en `8d7c54b`. No hubo push, PR ni merge del issue #3 y no existe permiso de entrega pública. `main` queda fuera del alcance.
+**Corte histórico del issue #3:** `a13911e`, `feat/db-publications-schema` y `8d7c54b` describen una reentrada anterior. No prueban el `HEAD`, la rama, el worktree ni la entrega actuales. El estado vigente debe observarse al comenzar mediante el [handoff para IA](./ai-handoff.md).
 
 ## Estado por etapa
 
@@ -12,17 +12,17 @@ La implementación del issue #3 está local y sin commit en `feat/db-publication
 | 2 — Monorepo mínimo | Publicada | El commit inicial `a13911e` fue publicado. Protección de ramas, CI, aplicaciones y automatizaciones no están configuradas. |
 | 3 — Archivo y clasificación | Integridad local verificada | 75/75 hashes y tamaños coinciden. Las fuentes raw permanecen locales e ignoradas; la revisión semántica, funcional, de privacidad y licencias sigue pendiente. |
 | 4 — Referencias legacy | Documentada y verificada localmente | La [guía activa](./legacy-reference.md) fija URL, commit, navegación y límites para Front y C#. No se clonó, ejecutó, modificó ni copió código legacy. |
-| 5 — Publicaciones MVP | Backend Cloud desplegado y verificado; Auth real configurado | 22 migraciones, dos tablas, RLS, borrado lógico, 3 Edge Functions desplegadas en Supabase Cloud (`cpeeairlzggsxbhurdas`) con smoke tests HTTP exitosos (200/401/404) y usuario editor real provisionado (`cee551c9-...`) con signup cerrado. Resta integración productiva de Vercel Blob y desarrollo de frontend (Etapas 6 y 7). |
-| 6 — Recorrido al frontend | Pendiente | 6.1 debe elegir entre ir directamente a la Etapa 7 o aprobar el puente opcional 6.2. Ninguna alternativa está implementada. |
-| 7 — Frontend nuevo | Pendiente | Se construirá desde cero; Vite, Next.js u otra tecnología siguen abiertos y `apps/web` no existe. |
-| 8 — Despliegues | Pendiente | No hay CI, despliegues, variables de entorno ni política operativa implementada. |
+| 5 — Publicaciones MVP | Código local presente; Cloud y Auth informados, no revalidados | Git versiona 22 migraciones, dos tablas, RLS, borrado lógico y 3 Edge Functions. El equipo reportó Supabase Cloud (referencia de proyecto ilustrativa: `<supabase-project-ref>`), smoke tests e identidad editora; no se comprobó su disponibilidad actual. Vercel Blob productivo sigue sin verificación. |
+| 6 — Recorrido al frontend | Reemplazado por la hoja de ruta vigente | La [hoja de ruta](../product/implementation-roadmap.md) ordena el MVP inmediato; cualquier puente legacy requiere alcance explícito. |
+| 7 — Frontend nuevo | Stack decidido; implementación pendiente | React + Vite está confirmado en el [stack tecnológico](../development/technology-stack.md), pero `apps/web` no existe. |
+| 8 — Despliegues | Pendiente para el frontend nuevo | No hay CI ni despliegue del nuevo frontend. Los estados externos de Cloud y Render son informados por el equipo, no evidencia operativa vigente. |
 | 9 — Cierre de transición | Parcial | El puntero desde el workspace original fue verificado. Los sistemas y repositorios legacy siguen como referencias externas; no se autorizó retiro ni archivo. |
 | 10 — Refinamiento | Pendiente | Conserva nueve tareas para evaluar fuentes locales, validar requisitos, adaptar contratos y crear o actualizar documentación activa. |
 
 ## Autoridad después del handover
 
 - [`migration-plan.md`](./migration-plan.md) es la única guía activa y canónica del plan completo.
-- [`mvp-publications-contract-proposal.md`](./mvp-publications-contract-proposal.md) es el contrato de diseño aprobado de la primera capacidad y registra qué tramo local está implementado; no prueba API ni despliegue.
+- [`mvp-publications-contract-proposal.md`](./mvp-publications-contract-proposal.md) es el contrato de diseño aprobado de la primera capacidad. Sus inventarios de implementación conservan cortes históricos; el estado de reentrada actual está en [`ai-handoff.md`](./ai-handoff.md) y no prueba disponibilidad externa.
 - [`handover.md`](./handover.md) resume el punto de reentrada; leerlo no autoriza acciones.
 - [`ai-handoff.md`](./ai-handoff.md) contiene el orden de lectura y el prompt para una sesión nueva.
 - [`work-history/README.md`](./work-history/README.md) conserva hashes y procedencia de cinco copias históricas locales. Las copias no deben ejecutarse ni publicarse por inercia.
@@ -40,11 +40,11 @@ La implementación del issue #3 está local y sin commit en `feat/db-publication
 
 ## Revisiones pendientes
 
-1. **Cierre local del issue #3:** revisar el diff de fuente y documentación antes de decidir commits o entrega. `supabase/config.toml` permanece local e ignorado; los ignores reducen riesgo accidental, pero no son una auditoría ni purgan historial.
+1. **Corte histórico del issue #3:** la revisión de aquel diff y sus decisiones de entrega no describen automáticamente el trabajo actual. Al reingresar, inspeccionar Git de nuevo. `supabase/config.toml` permanece local e ignorado; los ignores reducen riesgo accidental, pero no son una auditoría ni purgan historial.
 2. **Seguridad histórica:** revisar SQL, Postman, autenticación simulada y contratos antes de reutilizarlos; esto permanece en la Etapa 10.
 3. **Visual, privacidad y licencias:** PDFs, diagramas e imágenes continúan en cuarentena local. Algunas imágenes pueden mostrar personas identificables; no están aprobadas para publicación.
 4. **Producto fuera del MVP aprobado:** validar Screen Map, frontend y otros flujos. El archivo raw sigue mezclando propuestas, UI histórica, prompts y supuestos; no reabre el contrato de publicaciones ya aceptado.
-5. **Implementación restante:** completar funciones Edge, Auth real, almacenamiento, pruebas HTTP e integración sólo con otra autorización. Las migraciones y RLS locales ya verificadas no prueban esos tramos ni un despliegue. La evaluación semántica integral del material histórico permanece en la Etapa 10.
+5. **Implementación y operación por verificar:** las tres Edge Functions existen en el repositorio, pero Cloud, Auth y el frontend legacy adaptado deben revalidarse antes de depender de ellos. La operación productiva de Vercel Blob y el frontend nuevo React + Vite siguen pendientes. La evaluación semántica integral del material histórico permanece en la Etapa 10.
 
 ## Fuentes de control públicas
 

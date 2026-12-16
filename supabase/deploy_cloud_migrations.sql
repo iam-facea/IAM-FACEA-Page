@@ -1,6 +1,7 @@
 -- ============================================================
--- IAM FACEA - Cadena de 22 migraciones para Supabase Cloud
--- Ejecutar en el SQL Editor de Supabase Cloud
+-- IAM FACEA - Cadena de 23 migraciones para Supabase Cloud
+-- Instalación inicial en una base sin migraciones IAM FACEA aplicadas.
+-- No ejecutar el consolidado completo para actualizar una instalación existente.
 -- ============================================================
 
 BEGIN;
@@ -753,7 +754,35 @@ GRANT EXECUTE
 ON FUNCTION public.get_editor_subject()
 TO service_role;
 
--- 2. Registrar las 22 versiones en el historial de migraciones
+-- >>> Migración: 20261030014000_grant_service_role_content_and_publication.sql <<<
+-- Supabase grants service_role broad privileges on newly exposed public tables.
+-- Image uploads insert content; the editor reads it but does not modify it.
+REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
+ON TABLE public.content
+FROM service_role;
+
+REVOKE GRANT OPTION FOR SELECT, INSERT
+ON TABLE public.content
+FROM service_role;
+
+GRANT SELECT, INSERT
+ON TABLE public.content
+TO service_role;
+
+-- The editorial REST DELETE invokes the publication soft-delete trigger.
+REVOKE TRUNCATE, REFERENCES, TRIGGER
+ON TABLE public.publication
+FROM service_role;
+
+REVOKE GRANT OPTION FOR SELECT, INSERT, UPDATE, DELETE
+ON TABLE public.publication
+FROM service_role;
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON TABLE public.publication
+TO service_role;
+
+-- 2. Registrar las 23 versiones en el historial de migraciones
 INSERT INTO supabase_migrations.schema_migrations (version, name) VALUES
   ('20261029152547', 'create_content'),
   ('20261029152613', 'add_content_image_url_unique'),
@@ -776,6 +805,7 @@ INSERT INTO supabase_migrations.schema_migrations (version, name) VALUES
   ('20261029155212', 'soft_delete_access_gate'),
   ('20261029161826', 'replace_public_view_with_read_access_function'),
   ('20261029171628', 'audit_fixes_limit_and_soft_delete_idempotence'),
-  ('20261029180351', 'expose_editor_subject_rpc_for_service_role');
+  ('20261029180351', 'expose_editor_subject_rpc_for_service_role'),
+  ('20261030014000', 'grant_service_role_content_and_publication');
 
 COMMIT;

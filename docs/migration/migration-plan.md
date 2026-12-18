@@ -17,7 +17,7 @@ El traspaso documental sólo termina la preparación organizativa de la sesión 
 | Conservar el workspace original durante la transición | Recomendado; el cambio de punto de trabajo lo realiza la persona usuaria después del traspaso |
 | Mantener el backend C# fuera del monorepo como referencia | Recomendado; consultar mediante la [guía fijada](./legacy-reference.md) |
 | Construir el frontend definitivo desde cero | Decidido; **corte histórico:** la tecnología seguía pendiente en esta tabla. React + Vite fue confirmado después en el [stack vigente](../development/technology-stack.md). |
-| Primera capacidad: publicaciones MVP | Diseño aprobado; el repositorio contiene 22 migraciones versionadas y tres Edge Functions. Cloud, Auth y el frontend legacy adaptado fueron informados por el equipo, no revalidados en esta actualización; Blob productivo sigue sin verificación. |
+| Primera capacidad: publicaciones MVP | Diseño aprobado; el repositorio contiene 23 migraciones versionadas y tres Edge Functions. El [issue #41](../development/mvp-backend-integration-verification.md) verificó localmente 54/54 pruebas pgTAP y 117/117 pruebas Deno, controles Cloud parciales y correspondencia 23/23 del historial remoto; no verificó la semántica remota ni los datos, y dejó Editor/Auth/RLS autenticado y la prueba real de imagen pendientes por decisión explícita. |
 | Elegir Vite, Next.js u otra tecnología adecuada | Resuelto después de este corte: React + Vite. Las librerías y piezas provisionales continúan abiertas. |
 | Realizar un puente temporal de aprendizaje | Opcional; sólo si aporta evidencia útil antes del frontend definitivo |
 
@@ -51,7 +51,7 @@ La estructura muestra el límite actual y los lugares previstos; no implica que 
     │   └── web/                               # Futuro; crear tras elegir frontend
     ├── supabase/
     │   ├── config.toml                        # Sólo local; excluida de la entrega actual
-    │   ├── migrations/                        # 22 migraciones versionadas de publicaciones
+    │   ├── migrations/                        # 23 migraciones versionadas de publicaciones
     │   ├── seed.sql                           # Tres fixtures sintéticos de desarrollo
     │   ├── functions/                         # Tres Edge Functions implementadas con tests
     │   └── tests/                             # Cinco archivos pgTAP de base
@@ -148,7 +148,7 @@ Este registro es histórico y no reemplaza una nueva comprobación:
 
 ## Etapa 5 — Preparar Supabase y migrar publicaciones MVP
 
-La disponibilidad previa de Supabase CLI 2.122.0 y Docker, y la ejecución de `supabase init`, son antecedentes históricos. **Corte del cierre local del issue #3:** se observaron la misma CLI y los servicios locales en ejecución; una reconstrucción desde cero aplicó las 20 migraciones disponibles entonces y el seed. `supabase/config.toml` permaneció ignorado, conservó el hash `5b6b9cd73093e7f66aadfbc7c996b825ffb4ad98` y no recibió hardening de servicio. La historia versionada actual contiene 22 migraciones; la diferencia refleja trabajo posterior, no invalida aquel registro.
+La disponibilidad previa de Supabase CLI 2.122.0 y Docker, y la ejecución de `supabase init`, son antecedentes históricos. **Corte del cierre local del issue #3:** se observaron la misma CLI y los servicios locales en ejecución; una reconstrucción desde cero aplicó las 20 migraciones disponibles entonces y el seed. `supabase/config.toml` permaneció ignorado, conservó el hash `5b6b9cd73093e7f66aadfbc7c996b825ffb4ad98` y no recibió hardening de servicio. La historia versionada actual contiene 23 migraciones; la diferencia refleja trabajo posterior, no invalida aquel registro.
 
 ### Diseño aprobado
 
@@ -166,10 +166,10 @@ El detalle normativo está en el [contrato aprobado de publicaciones MVP](./mvp-
 
 ### Implementación por completar
 
-> **Corte de seguimiento:** estas marcas conservan el avance registrado de la Etapa 5. La presencia local puede comprobarse en el repositorio; los estados de Supabase Cloud, Auth y frontend legacy son informados por el equipo y no fueron revalidados en vivo durante esta actualización. Vercel Blob productivo permanece sin verificar.
+> **Corte de seguimiento:** estas marcas conservan el avance registrado de la Etapa 5. La presencia local puede comprobarse en el repositorio. La [verificación del issue #41](../development/mvp-backend-integration-verification.md) aportó evidencia local completa y controles Cloud parciales: 23/23 versiones coinciden por historial, sin inspección independiente de la semántica del esquema ni de los datos. Editor/Auth/RLS autenticado y la carga y lectura pública de una imagen real permanecen pendientes por decisión explícita. El frontend legacy sigue como estado informado por el equipo.
 
 - [x] Iniciar los servicios locales con autorización y reconstruir la base desde cero.
-- [x] Crear y aplicar 22 migraciones y un seed sintético para las dos tablas aprobadas y RPCs de Edge.
+- [x] Crear y aplicar 23 migraciones y un seed sintético para las dos tablas aprobadas y RPCs de Edge.
 - [x] Implementar grants, políticas RLS, subject editor exacto con default `NULL` y borrado lógico protegido.
 - [x] Crear y ejecutar pruebas de base positivas y negativas con fixtures sintéticos transaccionales.
 - [x] Revisar y endurecer configuración de servicio para un entorno que no sea el desarrollo local generado (Supabase Cloud).
@@ -182,7 +182,7 @@ El detalle normativo está en el [contrato aprobado de publicaciones MVP](./mvp-
 - [x] Desplegar backend y Edge Functions en Supabase Cloud y verificar endpoints en vivo, según el corte informado por el equipo.
 - [x] Verificar despliegue y diferencias respecto del legacy; actualizar `migration-status.md` con la evidencia de ese corte.
 
-**Estado informado por el equipo — no revalidado en esta actualización:** la capacidad de backend del MVP de publicaciones fue reportada como implementada, probada y desplegada en Supabase Cloud (referencia de proyecto ilustrativa: `<supabase-project-ref>`), con 22 migraciones aplicadas, tablas `content` y `publication`, seguridad, RLS, RPCs, tres Edge Functions e identidad editora aprovisionada. No se ejecutaron comprobaciones remotas para afirmar que esos servicios continúan disponibles o con la misma configuración. La operación productiva de Vercel Blob sigue sin verificarse y el frontend nuevo bajo `apps/` no existe.
+**Estado informado por el equipo en aquel corte — evidencia histórica:** la capacidad de backend del MVP de publicaciones fue reportada como implementada, probada y desplegada en Supabase Cloud (referencia de proyecto ilustrativa: `<supabase-project-ref>`), con 22 migraciones aplicadas, tablas `content` y `publication`, seguridad, RLS, RPCs, tres Edge Functions e identidad editora aprovisionada. Ese reporte no demuestra el estado actual. La verificación posterior del issue #41 observó controles Cloud acotados y correspondencia 23/23 por historial, con los límites indicados arriba. El frontend nuevo bajo `apps/` no existe.
 
 **Criterio de diseño:** el legacy es evidencia histórica; el esquema y contrato nuevos no copian su arquitectura, ids, rutas, almacenamiento ni autorización.
 
@@ -268,10 +268,11 @@ La continuidad vigente está en la [hoja de ruta de implementación](../product/
 | Etapa 2 — publicación | Primer commit y push autorizados y realizados; `main` local/remota coincidieron en ese momento | `a13911eaf10b59a0e3587d0f44fa4ee75c870109`; `github.com/iam-facea/IAM-FACEA-Page` |
 | Etapas 3 y 4 — preparación local | Archivo documental y guía legacy verificados; raw excluido de publicación | `docs/migration/work-history/archive-migration-context.md` y `docs/migration/work-history/formalize-legacy-references.md` (locales) |
 | Etapa 5 — configuración local histórica | `supabase init` completado sin iniciar runtime ni crear esquema en aquella sesión | `docs/migration/work-history/initialize-supabase-local-config.md` (local) |
-| Etapa 5 — base de publicaciones local | Reconstrucción de 22 migraciones, seed de tres publicaciones, 5 archivos/52 pruebas y lint sin hallazgos | Issue #3 y [guía de Supabase](../../supabase/README.md) |
+| Etapa 5 — base de publicaciones local, corte histórico | Reconstrucción de las 22 migraciones disponibles en aquel corte, seed de tres publicaciones, 5 archivos/52 pruebas y lint sin hallazgos | Issue #3 y [guía de Supabase](../../supabase/README.md) |
 | Etapa 5 — almacenamiento y función images | StorageAdapter desacoplado, adaptadores Memory/Blob, validador de imágenes y Edge Function images con 46 tests Deno | Issue #4 y [guía de Supabase](../../supabase/README.md) |
 | Etapa 5 — Edge Functions de publicaciones | Funciones Edge publications y editor-publications implementando las 7 acciones de publicaciones con 110 tests Deno totales | Issue #5 y [guía de Supabase](../../supabase/README.md) |
-| Etapa 5 — Despliegue en Supabase Cloud | Estado informado por el equipo: 22 migraciones, 3 Edge Functions, editor Auth y signup cerrado; no revalidado en esta actualización | Proyecto `<supabase-project-ref>` (placeholder ilustrativo), smoke tests históricos 200/401/404 y [guía de despliegue](../development/supabase-cloud-deployment.md) |
+| Etapa 5 — Despliegue en Supabase Cloud, corte informado | Estado informado por el equipo en aquel momento: 22 migraciones, 3 Edge Functions, editor Auth y signup cerrado | Proyecto `<supabase-project-ref>` (placeholder ilustrativo), smoke tests históricos 200/401/404 y [guía de despliegue](../development/supabase-cloud-deployment.md) |
+| Etapa 5 — Verificación de integración, issue #41 | Reconstrucción local de 23 migraciones; pgTAP 54/54; Deno 117/117; controles Cloud parciales; match 23/23 del historial remoto sin prueba semántica ni de datos; Editor/Auth/RLS autenticado e imagen real pendientes por decisión | [matriz central de verificación](../development/mvp-backend-integration-verification.md) |
 | Traspaso documental | Plan activo y continuidad en el monorepo; cinco copias previas verificadas; workspace original reducido a un puntero | [handover](./handover.md) y [handoff para IA](./ai-handoff.md) |
 
 ## Etapa 10 — Refinar y consolidar documentación

@@ -1,6 +1,6 @@
 # Contrato aprobado de publicaciones MVP
 
-> **DISEÑO DE PRODUCTO APROBADO.** Este documento conserva el contrato HTTP, el modelo de datos y los límites de seguridad aceptados para la primera capacidad. El repositorio contiene 22 migraciones versionadas y las tres Edge Functions aprobadas. El equipo informó Supabase Cloud y Auth configurados, pero ese estado externo no fue revalidado en esta actualización; la operación productiva de Vercel Blob tampoco está verificada.
+> **DISEÑO DE PRODUCTO APROBADO.** Este documento conserva el contrato HTTP, el modelo de datos y los límites de seguridad aceptados para la primera capacidad. El repositorio contiene 23 migraciones versionadas y las tres Edge Functions aprobadas. La [verificación de integración del backend MVP](../development/mvp-backend-integration-verification.md) registró evidencia local completa, controles Cloud parciales y correspondencia 23/23 del historial remoto; esa comparación no prueba la semántica del esquema ni los datos, y Editor/Auth/RLS autenticado y la prueba real de imagen siguen pendientes por decisión explícita.
 
 > La aprobación del diseño y los estados informados no autorizan servicios, credenciales, despliegues ni publicación. Para reingresar, consultá el [handoff para IA](./ai-handoff.md); para el frontend nuevo, React + Vite y las decisiones todavía abiertas están en el [stack tecnológico](../development/technology-stack.md).
 
@@ -362,7 +362,7 @@ Se validan strings, ids, fechas, estado, cursor, límites, autorización y archi
 
 ## 8. Esquema PostgreSQL aprobado e implementado localmente
 
-> **Corte histórico de verificación local:** una cadena de 21 migraciones fue reconstruida desde cero con seed sintético y verificó estas dos tablas, constraints e índices. El árbol versionado actual contiene 22 migraciones; esta actualización documental no volvió a ejecutar el reset ni las pruebas. La historia aplicada conserva una vista temporal de desarrollo en una migración temprana, pero la migración final `20261029161826` la elimina; el esquema final no contiene vistas. Este registro local no prueba la disponibilidad actual de Supabase Cloud.
+> **Corte histórico de verificación local:** una cadena de 21 migraciones fue reconstruida desde cero con seed sintético y verificó estas dos tablas, constraints e índices. Ese corte no describe el inventario actual. El árbol versionado contiene hoy 23 migraciones; la [verificación del issue #41](../development/mvp-backend-integration-verification.md) reconstruyó la cadena completa y registró 54/54 pruebas pgTAP y 117/117 pruebas Deno. La historia aplicada conserva una vista temporal de desarrollo en una migración temprana, pero la migración final `20261029161826` la elimina; el esquema final no contiene vistas. La correspondencia 23/23 del historial remoto no inspeccionó de forma independiente la semántica del esquema ni los datos.
 
 Supabase Auth conserva identidades fuera de estas tablas. No se agrega una tabla local de usuarios o roles.
 
@@ -495,7 +495,8 @@ El frontend legacy adaptado y el backend Cloud fueron informados por el equipo, 
 
 - [x] Corte histórico local: reconstrucción desde cero con 21 migraciones y seed sintético.
 - [x] Corte histórico local: tablas, constraints, índices, grants, RLS y autorización por subject exacto verificados con cinco archivos y 52 pruebas de base; lint sin hallazgos.
-- [x] Inventario actual: 22 migraciones versionadas y las tres Edge Functions de las ocho operaciones presentes en el repositorio.
+- [x] Inventario actual: 23 migraciones versionadas y las tres Edge Functions de las ocho operaciones presentes en el repositorio.
+- [x] Verificación del issue #41: reconstrucción local completa, pgTAP 54/54, Deno 117/117 y match 23/23 del historial remoto; Cloud permanece parcialmente verificado, sin prueba independiente de semántica o datos, con Editor/Auth/RLS autenticado y la imagen real pendientes por decisión explícita.
 
 ### Estado externo y trabajo pendiente
 

@@ -28,7 +28,7 @@ La raíz para una nueva sesión de IA es `<workspace>/iam-facea-page`, no el con
 - Históricamente, Supabase CLI oficial `2.122.0` y Docker habían sido observados y `supabase init` sólo había dejado configuración inicial.
 - En el cierre local del issue #3 se observaron servicios activos y una reconstrucción desde cero que aplicó 21 migraciones y un seed de tres publicaciones sintéticas. La suite pasó 5 archivos y 52 pruebas, y el lint local no informó hallazgos. Ese corte no describe por sí solo el árbol actual.
 - `supabase/config.toml` permanece ignorado, conservó el hash `5b6b9cd73093e7f66aadfbc7c996b825ffb4ad98` y no fue endurecido para producción.
-- El contrato de publicaciones MVP aprueba CRUD, dos tablas, ocho operaciones, tres funciones Edge, Auth para una identidad editora y Vercel Blob. El árbol actual contiene 22 migraciones versionadas y las tres Edge Functions; Supabase Cloud y Auth fueron informados por el equipo, no revalidados, y la operación productiva de Blob sigue sin verificación.
+- El contrato de publicaciones MVP aprueba CRUD, dos tablas, ocho operaciones, tres funciones Edge, Auth para una identidad editora y Vercel Blob. El árbol actual contiene 23 migraciones versionadas y las tres Edge Functions. La [verificación de integración](../development/mvp-backend-integration-verification.md) del 2026-12-18 confirmó la reconstrucción local y controles Cloud acotados; una consulta posterior de sólo lectura confirmó las 23 versiones locales en el historial remoto sin desajustes, sin inspección independiente de la semántica del esquema ni de los datos.
 - El plan original y cuatro logs de tareas completadas se conservaron byte a byte. El [wrapper del historial](./work-history/README.md) registra sus hashes sin convertirlos en instrucciones públicas.
 
 Los ejecutables instalados en directorios personales y la configuración de `PATH` pertenecen a cada máquina: no están versionados ni forman parte del repositorio.
@@ -37,12 +37,12 @@ Los ejecutables instalados en directorios personales y la configuración de `PAT
 
 La base local implementa las dos tablas, constraints, índices, grants, RLS por subject exacto, seed sintético, borrado lógico y `read_publications`. Este helper devuelve la proyección pública de seis campos con límite `1–50`, cursor o lookup por id; no es un endpoint ni amplía las ocho operaciones HTTP aprobadas. Las migraciones conservan la configuración editora en `NULL` como default fail-closed y los fixtures Auth de prueba hacen rollback.
 
-El repositorio contiene 22 migraciones versionadas y las tres funciones Edge `publications`, `editor-publications` e `images`. El equipo informó el backend desplegado en Supabase Cloud, Auth configurado y una interfaz legacy React + Vite adaptada; esta actualización no revalidó disponibilidad, configuración ni versión de esos servicios.
+El repositorio contiene 23 migraciones versionadas y las tres funciones Edge `publications`, `editor-publications` e `images`. El 2026-12-18 una reconstrucción local limpia aplicó las 23 migraciones y el seed sintético; pgTAP pasó 54/54 y Deno 117/117. En Supabase Cloud se observaron las tres funciones activas, lectura pública y CORS con `200`, y rechazo `401` para solicitudes editoriales anónimas antes de mutar estado.
 
 Siguen pendientes o requieren evidencia vigente:
 
-- revalidar Supabase Cloud, Auth, autorización y endpoints antes de depender de ellos;
-- verificar la configuración y operación productiva de Vercel Blob;
+- por decisión explícita de la persona usuaria, obtener en otro alcance una sesión editora segura para verificar Auth, autorización y RLS; los rechazos anónimos `401` ya permanecen verificados;
+- mantener sin verificar la lectura pública de una imagen real en este entorno: la persona usuaria decidió no realizar una carga que dejaría una fila `content` y un objeto Blob persistentes sin endpoint ni autoridad aprobada de limpieza;
 - crear el frontend nuevo React + Vite: `apps/web` todavía no existe;
 - definir y ejecutar los controles reales de ese frontend cuando se cree.
 
@@ -76,8 +76,8 @@ El [estado de migración](./migration-status.md), el [contrato aprobado de publi
 
 ## Aprendizajes clave
 
-1. El cierre local del issue #3 verificó históricamente 21 migraciones y 52 pruebas; el árbol actual versiona 22 migraciones.
+1. El cierre local del issue #3 verificó históricamente 21 migraciones y 52 pruebas; el árbol actual versiona 23 migraciones.
 2. El helper SQL público no implementa un endpoint ni agrega una novena operación.
-3. Las tres Edge Functions existen en el repositorio; Cloud, Auth y el frontend legacy adaptado fueron informados por el equipo, no revalidados en esta actualización.
-4. La operación productiva de Vercel Blob sigue sin verificación y el frontend nuevo React + Vite no existe bajo `apps/web`.
+3. La verificación del 2026-12-18 confirmó 54/54 pruebas pgTAP, 117/117 pruebas Deno y controles Cloud públicos/anónimos. Una consulta posterior confirmó las 23 versiones locales en el historial remoto sin desajustes; esa comparación no inspeccionó la semántica del esquema ni los datos. El recorrido autenticado de editor/Auth/RLS queda pendiente por decisión explícita.
+4. La persona usuaria decidió no realizar una carga real de imagen porque dejaría una fila `content` y un objeto Blob persistentes sin endpoint de borrado ni autoridad aprobada de limpieza. La lectura pública de una imagen real permanece sin verificar; es un resultado acotado, no una solicitud de rediseño.
 5. Las ramas, hashes y permisos del issue #3 son antecedentes: el estado Git y cualquier autorización deben observarse de nuevo.

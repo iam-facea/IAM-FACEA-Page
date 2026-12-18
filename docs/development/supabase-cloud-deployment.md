@@ -2,6 +2,8 @@
 
 Esta guía documenta el procedimiento paso a paso para desplegar la base de datos y las Edge Functions de IAM FACEA en **Supabase Cloud**, asegurando la aplicación ordenada de migraciones, el desacoplamiento de secretos y el aprovisionamiento seguro de la identidad editora.
 
+> **Estado observado el 2026-12-18:** el proyecto seleccionado es `cpeeairlzggsxbhurdas`. Las tres funciones fueron observadas activas, la lectura pública y CORS respondieron correctamente y las solicitudes editoriales anónimas fueron rechazadas antes de mutar estado. Una consulta posterior de sólo lectura confirmó que las 23 versiones locales existen en el historial remoto sin desajustes; no se inspeccionaron de forma independiente la semántica del esquema ni los datos Cloud. La verificación autenticada de editor/Auth/RLS queda pendiente por decisión explícita, y no se realizó una carga real de imagen porque dejaría estado persistente sin limpieza autorizada. Consultá la [matriz central de verificación](./mvp-backend-integration-verification.md).
+
 ---
 
 ## 1. Principios y límites de seguridad
@@ -25,7 +27,7 @@ Antes de ejecutar cualquier comando, tené en cuenta los siguientes controles:
   supabase --version
   ```
 - **Token de acceso personal de Supabase (PAT):** Se genera en [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens).
-- **Token de Vercel Blob (opcional para inicio):** `BLOB_READ_WRITE_TOKEN` provisto por Vercel para almacenamiento de imágenes en producción. Si aún no está disponible, las publicaciones podrán crearse en borrador y leerse, pero la subida de nuevas imágenes en la función `images` responderá error hasta configurarlo.
+- **Token de Vercel Blob (diferible sólo si no se probarán cargas ni altas):** `BLOB_READ_WRITE_TOKEN` habilita el almacenamiento de imágenes en producción. La creación de una publicación exige un `imageContentId` previamente cargado y disponible. En un despliegue nuevo y vacío, sin configuración de Blob ni contenido preexistente válido, no pueden completarse ni la carga de imagen ni la creación de una publicación, aunque las lecturas disponibles sigan funcionando.
 
 ---
 
@@ -65,7 +67,7 @@ Antes de ejecutar cualquier comando, tené en cuenta los siguientes controles:
 
 ### Paso 3: Aplicar las migraciones a PostgreSQL Cloud
 
-El esquema de base de datos se sincroniza aplicando estrictamente la cadena ordenada de 22 migraciones.
+El esquema de base de datos se sincroniza aplicando estrictamente la cadena ordenada de 23 migraciones.
 
 Si el puerto Postgres (5432) está habilitado en tu red:
 ```sh
@@ -76,7 +78,7 @@ Si tu proveedor de internet bloquea conexiones TCP salientes en los puertos 5432
 
 #### ¿Qué hace este comando?
 - Compara las migraciones ya aplicadas en el entorno remoto contra la carpeta local `supabase/migrations/`.
-- Aplica secuencialmente las 22 migraciones pendientes dentro de transacciones seguras.
+- Aplica secuencialmente las 23 migraciones pendientes dentro de transacciones seguras.
 - Instala:
   - Tablas: `public.content` y `public.publication`.
   - Esquema privado: `app_private.editor_configuration` (con `editor_subject = NULL`).

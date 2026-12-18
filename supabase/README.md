@@ -1,8 +1,8 @@
-# Supabase local database operations
+# Operaciones locales de Supabase
 
-The repository tracks 22 ordered migrations for the publication schema, access controls, soft deletion, and Edge Function service-role RPCs. `supabase/seed.sql` adds three synthetic development fixtures after a local reconstruction. All three Edge Functions (`images`, `publications`, `editor-publications`) implementing the 8 approved contract actions exist locally with unit and HTTP integration tests.
+El repositorio contiene 23 migraciones ordenadas para el esquema de publicaciones, controles de acceso, borrado lógico y RPC de `service_role` para las Edge Functions. `supabase/seed.sql` agrega tres fixtures sintéticos después de una reconstrucción local. Las tres Edge Functions (`images`, `publications`, `editor-publications`) que implementan las 8 acciones aprobadas existen localmente con pruebas unitarias y de integración HTTP.
 
-> **External-state boundary:** the team reported a Supabase Cloud deployment and a provisioned editor identity, but this documentation update did not revalidate either service. Production Vercel Blob operation is also unverified. For current re-entry checks, see the [AI handoff](../docs/migration/ai-handoff.md); React + Vite is confirmed for the new frontend, which does not yet exist under `apps/web`, in the [technology stack](../docs/development/technology-stack.md).
+> **Evidencia vigente:** la [verificación de integración del backend MVP](../docs/development/mvp-backend-integration-verification.md) registra los resultados observados el 2026-12-18 y los separa de reportes previos. Una consulta posterior de sólo lectura confirmó que las 23 versiones locales existen en el historial remoto sin desajustes; esa comparación no inspeccionó de forma independiente la semántica del esquema ni los datos Cloud.
 
 ## Rebuild the local database
 
@@ -14,7 +14,9 @@ From the repository root, run the reset only after explicitly authorizing local 
 supabase db reset --local
 ```
 
-A reset applies the 22-migration chain in order and then applies `supabase/seed.sql`. The seed is idempotent for its fixed identifiers and contains only `.example.invalid` URLs and clearly synthetic UUIDs. It creates one published publication, one draft, and one soft-deleted publication. The deleted fixture and its referenced content remain stored; the seed invokes the existing soft-delete trigger and never physically purges them.
+Un reset aplica en orden la cadena de 23 migraciones y después ejecuta `supabase/seed.sql`. El seed es idempotente para sus identificadores fijos y contiene sólo datos sintéticos. Crea una publicación publicada, una en borrador y una eliminada lógicamente. El fixture eliminado y su contenido referenciado permanecen almacenados; el seed invoca el trigger de borrado lógico existente y nunca los purga físicamente.
+
+En la verificación del 2026-12-18, el reset explícitamente autorizado aplicó las 23 migraciones y el seed sintético. La suite posterior pasó 54/54 pruebas pgTAP en 6 archivos.
 
 The local `supabase/config.toml` remains ignored and unmodified. Its generated Auth defaults are local development defaults, not a hardened production configuration.
 
@@ -104,24 +106,23 @@ Run the Deno test suite using the verified containerized runtime:
 MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD:/app" -w /app denoland/deno:2.1.4 deno test supabase/functions/
 ```
 
-## Reported Supabase Cloud deployment
+En la verificación del 2026-12-18, este runner pasó 117/117 pruebas.
 
-The team reported the following deployment under the illustrative project reference `<supabase-project-ref>` (`sa-east-1`). The placeholder does not identify a live project; these details preserve that operational cut, and no network or service check was run during this documentation update:
+## Estado de integración Cloud
 
-- **Database:** 22 ordered migrations applied; tables `public.content` and `public.publication` created with RLS and constraints.
-- **RPCs:** `read_publications` and `get_editor_subject` installed.
-- **Edge Functions:** all 3 functions deployed with `--no-verify-jwt`:
-  - `https://<supabase-project-ref>.supabase.co/functions/v1/publications` (public list/detail).
-  - `https://<supabase-project-ref>.supabase.co/functions/v1/editor-publications` (editorial operations).
-  - `https://<supabase-project-ref>.supabase.co/functions/v1/images` (image upload and storage).
-- **Authentication & Authorization:** real editor user provisioned administratively (represented by the illustrative placeholder `<editor-auth-user-uuid>`), open signup disabled in Auth providers, and `app_private.editor_configuration` configured to that subject.
-- **Deployment Guide:** see detailed instructions in `docs/development/supabase-cloud-deployment.md`.
+El entorno seleccionado es el proyecto `cpeeairlzggsxbhurdas`. La [matriz central de verificación](../docs/development/mvp-backend-integration-verification.md) registra la evidencia fechada y evita duplicar detalles operativos en esta guía.
 
-## Current limits
+- Las tres Edge Functions fueron observadas activas y con `verify_jwt=false`: `publications` v3, `images` v4 y `editor-publications` v4.
+- La lectura pública y el preflight CORS respondieron `200`; las solicitudes editoriales anónimas de lectura y carga respondieron `401` antes de mutar estado.
+- Una ejecución posterior de sólo lectura de `supabase migration list --linked` confirmó las 23 versiones locales en el historial remoto, sin versiones exclusivas de un lado ni desajustes. Esta evidencia compara historia de migraciones; no inspecciona por sí sola la semántica efectiva del esquema ni los datos remotos.
+- Por decisión explícita de la persona usuaria, la verificación con una sesión editora segura y las reglas Auth/RLS permanece pendiente. Los rechazos anónimos `401` continúan verificados.
+- Por decisión explícita de la persona usuaria, no se realizó una carga real: produciría una fila `content` y un objeto Blob persistentes, mientras el MVP no expone borrado ni existe autoridad aprobada para limpiar huérfanos. La lectura pública de una imagen real permanece sin verificar en este entorno.
 
-- The tracked database schema, RLS, grants, bounded public read function, soft-delete gate, tests, and local synthetic seed exist.
-- All three approved Edge Functions (`publications`, `editor-publications`, `images`) covering the 8 actions exist in the repository; the documented 110-test result is prior evidence, not a test rerun in this update.
-- Supabase Cloud deployment, Auth provisioning, signup policy, recovery, and endpoint availability remain reported external state until revalidated.
-- The Vercel Blob adapter exists, but production credentials, configuration, and successful production image operations were not verified.
-- No new frontend exists under `apps/web`; React + Vite is the confirmed direction for that application.
-- No secrets or privileged `service_role` keys are committed to the repository or exposed to client channels.
+## Límites actuales
+
+- El esquema local, RLS, grants, lectura pública acotada, borrado lógico, seed sintético y las 23 migraciones existen en el repositorio.
+- Las 8 acciones están implementadas por las tres Edge Functions y la suite Deno pasó 117/117 en el corte fechado.
+- La correspondencia de las 23 versiones de migración está verificada por historial, sin inspección independiente de la semántica del esquema ni de los datos remotos. La verificación autenticada de editor/RLS permanece pendiente por decisión explícita.
+- El adaptador de Vercel Blob existe, pero no se realizó una carga real por el estado persistente sin limpieza autorizada que generaría; la lectura pública de una imagen real permanece sin verificar.
+- No existe todavía un frontend nuevo bajo `apps/web`; React + Vite es la dirección confirmada.
+- Ninguna clave privilegiada `service_role` debe publicarse ni exponerse por canales cliente.

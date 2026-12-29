@@ -11,7 +11,7 @@ Este documento separa las decisiones técnicas del orden de implementación. Dis
 | Frontend nuevo | Confirmado | React + Vite. La evaluación entre Vite y Next.js queda cerrada. |
 | Base del frontend | Provisional | TypeScript, Node.js, npm y Supabase JS deben confirmarse al crear la aplicación. |
 | Librerías | Abierto | Router, estilos, pruebas, calidad y demás dependencias se elegirán con evidencia durante la planificación técnica. |
-| Internacionalización | Abierto | Se contempla desde el inicio, pero todavía no se eligieron biblioteca ni idiomas iniciales. |
+| Internacionalización | Confirmado para el MVP | `i18next` + `react-i18next`, con catálogos separados en español e inglés. |
 | Backend Cloud y frontend legacy | Informado, no revalidado | El equipo reporta el backend del MVP de Publicaciones en Supabase Cloud y el frontend legacy React + Vite adaptado y desplegado en Render. |
 | Vercel Blob | Operación no verificada | Es el proveedor inicial elegido para imágenes; su funcionamiento productivo debe verificarse. |
 | Nuevo frontend del monorepo | Pendiente | `apps/` no contiene todavía una aplicación ejecutable ni existe `apps/web/`. |
@@ -70,12 +70,7 @@ La selección debe ocurrir en la etapa de planificación técnica; este document
 
 ## Internacionalización
 
-La internacionalización debe contemplarse desde el inicio para evitar acoplar textos y formatos a un único idioma. Siguen abiertas dos decisiones:
-
-1. la biblioteca o estrategia de i18n;
-2. los idiomas incluidos en la primera entrega.
-
-`i18next` con `react-i18next` es una candidata, no una decisión tomada.
+El MVP usará `i18next` con `react-i18next` y catálogos separados para español (`es`) e inglés (`en`). Los textos fijos del sitio —incluidos los de la interfaz y el contenido institucional estático— deberán quedar en una carpeta de traducciones, separados de los componentes. La aplicación deberá crear y configurar esos catálogos: la biblioteca no los genera ni traduce el contenido automáticamente.
 
 ## Documentos relacionados
 

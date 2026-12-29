@@ -127,6 +127,8 @@ El MVP simplificado debe aprovechar el backend existente para implementar:
 - protección de la edición mediante el acceso autorizado existente o un mecanismo equivalente;
 - validación de integración, pruebas y funcionamiento del MVP.
 
+En la Landing del MVP, la vista previa de **Publicaciones** es la única [sección dinámica](../../GLOSSARY.md): obtiene su contenido del backend. Las vistas previas de otras secciones que se incluyan tendrán contenido estático del frontend. Su conversión a secciones dinámicas se evaluará en etapas posteriores.
+
 El editor avanzado, la Media Gallery y la gestión completa de usuarios pertenecen a etapas posteriores.
 
 ## Refinamiento de AGENTS.md

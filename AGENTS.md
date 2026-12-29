@@ -1,6 +1,6 @@
 # Instrucciones para agentes
 
-Este repositorio todavía no contiene el frontend nuevo ni un runtime de aplicación bajo `apps/`. La base de publicaciones y las tres Supabase Edge Functions existen en el código local; antes de proponer o editar, comprobá qué existe realmente y separá ese estado actual de las observaciones históricas y de los estados informados por el equipo. No deduzcas herramientas, comandos, decisiones ni autorización a partir de la estructura futura.
+Este repositorio contiene una base React + Vite bajo `apps/web`; todavía no implementa las pantallas del MVP. La base de publicaciones y las tres Supabase Edge Functions existen en el código local; antes de proponer o editar, comprobá qué existe realmente y separá ese estado actual de las observaciones históricas y de los estados informados por el equipo. No deduzcas herramientas, comandos, decisiones ni autorización a partir de la estructura futura.
 
 ## Lectura obligatoria
 
@@ -10,7 +10,7 @@ Leé y confirmá que pudiste cargar, en este orden:
 2. [README](./README.md): alcance y estado actual.
 3. [Glosario](./GLOSSARY.md): lenguaje permitido del dominio.
 4. [Screen Map](./docs/product/screen-map-iam-facea.md): fuente principal de requisitos funcionales, pantallas, roles y flujos del producto.
-5. [Stack tecnológico](./docs/development/technology-stack.md): React + Vite confirmado para el frontend nuevo y librerías todavía abiertas o provisionales.
+5. [Stack tecnológico](./docs/development/technology-stack.md): Stack confirmado del frontend y dependencias incorporadas.
 6. [Hoja de ruta](./docs/product/implementation-roadmap.md): alcance del MVP y orden macro de implementación.
 7. [Arquitectura](./docs/architecture/overview.md): límites y evolución prevista.
 8. [ADR del monorepo](./docs/adr/0001-product-monorepo.md): decisión y tradeoffs.
@@ -82,6 +82,6 @@ La autorización se aplica en el servidor y/o mediante RLS; ocultar controles en
 
 La configuración creada históricamente por `supabase init` no equivalía a runtime iniciado ni a configuración endurecida para producción. Un corte histórico posterior registró una reconstrucción de la base con 20 migraciones, seed sintético, RLS, grants y pruebas; consultá `supabase/README.md` y el árbol actual antes de atribuir vigencia a esa cifra. `supabase/config.toml` permanece local, ignorado y sin hardening de servicio; no asumas que existe en un checkout público ni enlaces documentación hacia ese archivo.
 
-El diseño de la primera capacidad está aprobado en el contrato de publicaciones MVP: esquema de dos tablas, ocho operaciones, tres funciones Edge, Auth para una única identidad editora, RLS y Vercel Blob como proveedor inicial. La base y las tres Edge Functions existen en el código del repositorio, con los controles y pruebas documentados en `supabase/README.md`. El equipo informó un backend desplegado en Supabase y una interfaz legacy React + Vite adaptada a ese backend, pero ese estado externo no fue revalidado en la actualización documental actual y no debe presentarse como disponibilidad vigente. La operación productiva de Vercel Blob tampoco está verificada. El frontend nuevo del monorepo no existe todavía. Validar sólo un JWT u ocultar controles en la interfaz no constituye autorización.
+El diseño de la primera capacidad está aprobado en el contrato de publicaciones MVP: esquema de dos tablas, ocho operaciones, tres funciones Edge, Auth para una única identidad editora, RLS y Vercel Blob como proveedor inicial. La base y las tres Edge Functions existen en el código del repositorio, con los controles y pruebas documentados en `supabase/README.md`. El equipo informó un backend desplegado en Supabase y una interfaz legacy React + Vite adaptada a ese backend, pero ese estado externo no fue revalidado en la actualización documental actual y no debe presentarse como disponibilidad vigente. La operación productiva de Vercel Blob tampoco está verificada. La base del frontend del monorepo está en [`apps/web`](./apps/web/README.md) y todavía no integra el backend. Validar sólo un JWT u ocultar controles en la interfaz no constituye autorización.
 
 Documentá las verificaciones realmente ejecutadas. Si todavía no hay herramientas o runner, indicá que el control no aplica en vez de inventar un comando.

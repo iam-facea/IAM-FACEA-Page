@@ -18,7 +18,7 @@ Cambiar la rama por defecto, modificar `main` o elegir otra estrategia requiere 
 6. **Pull request:** explicar intención, límites, evidencia y riesgos pendientes hacia la rama acordada.
 7. **Revisión y merge:** corregir hallazgos, obtener aprobación y fusionar según las protecciones vigentes.
 
-La base y las Edge Functions tienen checks reales documentados en la [guía de Supabase](../../supabase/README.md); una tarea debe ejecutar sólo los controles autorizados y registrar cuándo se observaron. El [estado de migración](../migration/migration-status.md) conserva además cortes históricos que no prueban el resultado actual. Todavía no hay frontend nuevo ni runner de build bajo `apps/`; no se deben inventar comandos genéricos para esa área.
+La base y las Edge Functions tienen checks reales documentados en la [guía de Supabase](../../supabase/README.md); una tarea debe ejecutar sólo los controles autorizados y registrar cuándo se observaron. El [estado de migración](../migration/migration-status.md) conserva además cortes históricos que no prueban el resultado actual. Los comandos reales de instalación y build del frontend están en la [guía de `apps/web`](../../apps/web/README.md).
 
 ## Antecedentes históricos de ramas
 

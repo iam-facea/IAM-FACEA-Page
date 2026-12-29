@@ -1,6 +1,6 @@
 # Arquitectura inicial
 
-La arquitectura del producto todavía no tiene un frontend nuevo bajo `apps/`, pero ya contiene el backend de publicaciones: 23 migraciones versionadas y las tres Edge Functions aprobadas. La [verificación de integración del backend MVP](../development/mvp-backend-integration-verification.md) registró 54/54 pruebas pgTAP y 117/117 pruebas Deno en local, controles Cloud parciales y correspondencia 23/23 entre el historial local y remoto. Esa correspondencia no prueba la semántica del esquema ni los datos; Editor/Auth/RLS autenticado y la carga y lectura pública de una imagen real siguen pendientes por decisión explícita. El frontend legacy React + Vite adaptado continúa como estado informado por el equipo. Este mapa separa el producto nuevo, la evidencia local, los estados externos informados y los repositorios legados.
+El producto contiene la [base del frontend nuevo](../../apps/web/README.md) y el backend de publicaciones: 23 migraciones versionadas y las tres Edge Functions aprobadas. La [verificación de integración del backend MVP](../development/mvp-backend-integration-verification.md) registró 54/54 pruebas pgTAP y 117/117 pruebas Deno en local, controles Cloud parciales y correspondencia 23/23 entre el historial local y remoto. Esa correspondencia no prueba la semántica del esquema ni los datos; Editor/Auth/RLS autenticado y la carga y lectura pública de una imagen real siguen pendientes por decisión explícita. El frontend legacy React + Vite adaptado continúa como estado informado por el equipo. Este mapa separa el producto nuevo, la evidencia local, los estados externos informados y los repositorios legados.
 
 ## Mapa actual
 
@@ -9,7 +9,7 @@ Contenedor local sin Git
 └── iam-facea-page (este repositorio independiente)
     ├── documentación activa y glosario
     ├── archivo documental no normativo de la Etapa 3
-    ├── apps/ (reserva documental, sin `apps/web` ni aplicación ejecutable)
+    ├── apps/ (base ejecutable del frontend en `apps/web`)
     └── supabase/ (23 migraciones versionadas, tres Edge Functions, seed y pruebas; config local ignorada)
 
 Workspace legado original (externo, sólo lectura)
@@ -23,10 +23,10 @@ No se trasladan automáticamente código, historial, datos ni decisiones desde e
 
 | Área | Estado | Dirección |
 |---|---|---|
-| Web | React + Vite confirmado; aplicación nueva no creada | Crear `apps/web` según el [stack vigente](../development/technology-stack.md) y la [hoja de ruta](../product/implementation-roadmap.md). |
+| Web | Base React + Vite en `apps/web` | Implementar las pantallas según el [alcance del MVP](../product/mvp-scope.md). |
 | Referencia legacy | Externa; adaptación informada por el equipo, no revalidada | No incorporar `apps/web-current` ni copiar el legado sin una necesidad aceptada. |
 | Datos y backend | 23 migraciones versionadas y tres Edge Functions presentes; verificación local completa y Cloud parcial registrada en el issue #41 | Mantener visible que el match 23/23 cubre historial, no semántica ni datos; completar Editor/Auth/RLS autenticado y la prueba real de imagen sólo bajo una decisión y autoridad separadas. |
-| CI y despliegue del frontend nuevo | No configurados | Diseñar cuando exista la aplicación y haya comandos reales. |
+| CI y despliegue del frontend nuevo | No configurados | Diseñar a partir de los comandos documentados de la aplicación. |
 | GitHub | Los hashes y ramas del issue #3 son un corte histórico | Inspeccionar Git al reingresar mediante el [handoff para IA](../migration/ai-handoff.md); cualquier entrega requiere autorización y evidencia actuales. |
 
 ## Límites operativos
@@ -46,5 +46,5 @@ El legado conserva valor como evidencia histórica, no como modelo a copiar. **C
 ## Decisiones relacionadas
 
 - [ADR 0001: monorepo del producto](../adr/0001-product-monorepo.md)
-- [Reserva para aplicaciones](../../apps/README.md)
+- [Aplicaciones](../../apps/README.md)
 - [Flujo de desarrollo](../development/workflow.md)

@@ -14,7 +14,7 @@ Este documento transfiere contexto operativo sin transferir autorización. Una s
 | Backend presente en el repositorio | 23 migraciones versionadas y tres Edge Functions para las ocho acciones aprobadas | La reconstrucción local del 2026-12-18 pasó 54/54 pruebas pgTAP y 117/117 pruebas Deno; no prueba por sí sola la migración 23 en Cloud. |
 | Cloud observado | En `cpeeairlzggsxbhurdas`, las tres funciones estaban activas; lectura pública y CORS respondieron `200`, y solicitudes editoriales anónimas respondieron `401` antes de mutar estado. Una consulta posterior de sólo lectura confirmó las 23 versiones locales en el historial remoto sin desajustes. | La comparación de historial no inspeccionó de forma independiente la semántica del esquema ni los datos. Por decisión explícita, editor/Auth/RLS sigue pendiente. Ver la [matriz central](../development/mvp-backend-integration-verification.md). |
 | Imágenes | Vercel Blob es el proveedor inicial elegido | Por decisión explícita no se hizo una carga real: crearía una fila `content` y un objeto Blob persistentes sin endpoint ni autoridad aprobada de limpieza. La lectura pública de una imagen real permanece sin verificar. No exponer tokens ni claves privilegiadas al cliente. |
-| Frontend nuevo | React + Vite está confirmado; todavía no existe una aplicación nueva bajo `apps/` | Las librerías y piezas provisionales deben resolverse con evidencia al crear el frontend. |
+| Frontend nuevo | Base React + Vite en [`apps/web`](../../apps/web/README.md) | Las pantallas y la integración del MVP todavía no están implementadas. |
 | Tracker | GitHub Issues de `iam-facea/IAM-FACEA-Page` es el único tracker | Consultá la [guía del tracker](../agents/issue-tracker.md); cualquier escritura remota requiere autorización explícita. |
 | Material local | 75 snapshots, inventario, manifest, cinco copias históricas y `odd/` | Está ignorado y no fue aprobado para publicación ni revisión semántica integral. |
 
@@ -74,7 +74,7 @@ En tu primera respuesta resumí qué está hecho, qué sigue pendiente, cuál es
 
 El contrato de publicaciones MVP aprueba CRUD, dos tablas, ocho rutas bajo tres funciones Edge, Auth para una única identidad editora y Vercel Blob. El repositorio contiene 23 migraciones versionadas y las tres Edge Functions que implementan las ocho acciones aprobadas, además de la base, RLS, grants, seed sintético y borrado lógico. El helper SQL no es un endpoint ni una novena acción. La verificación del 2026-12-18 reconstruyó localmente las 23 migraciones, pasó 54/54 pruebas pgTAP y 117/117 pruebas Deno, y confirmó en Cloud las funciones activas, lectura pública, CORS y rechazos anónimos. Una consulta posterior de sólo lectura confirmó las 23 versiones locales en el historial remoto sin desajustes; no inspeccionó de forma independiente la semántica del esquema ni los datos. Por decisión explícita, el recorrido autenticado de editor/Auth/RLS queda pendiente y no se realizó una carga real de imagen porque dejaría estado persistente sin limpieza autorizada; la lectura pública de una imagen real permanece sin verificar. Consultá `docs/development/mvp-backend-integration-verification.md`.
 
-Para el frontend nuevo, React + Vite es una decisión confirmada. Todavía no existe una aplicación nueva bajo `apps/`; las librerías y demás piezas provisionales se resolverán al crearla con evidencia del runtime real.
+El frontend nuevo tiene una base React + Vite en [`apps/web`](../../apps/web/README.md), con TypeScript, Node.js 22 LTS y npm 10. El [alcance del MVP](../product/mvp-scope.md) registra las decisiones que guían las siguientes unidades.
 
 supabase/config.toml fue generado localmente en una sesión anterior, permanece ignorado y conservó su contenido durante la implementación DB. No fue endurecido para producción: sus defaults no prueban signup deshabilitado ni preparación de Auth. No lo edites, elimines, publiques ni enlaces como si existiera en el checkout público.
 
@@ -93,7 +93,7 @@ Los proyectos legacy son externos y de sólo lectura por defecto. Su contrato hi
 - `feat/db-publications-schema`, `8d7c54b` y el estado registrado del issue #3 son antecedentes; no deduzcas de ellos la rama, el trabajo, los commits ni la entrega actuales.
 - No existe permiso vigente de entrega pública: commit, push, PR y merge requieren autorización y evidencia propias.
 - La presencia de 23 migraciones y tres Edge Functions en el repositorio no autoriza servicios, proveedores, Cloud ni despliegue. Usá la matriz fechada para distinguir los controles Cloud observados y la correspondencia de historial ya verificada de la semántica del esquema no inspeccionada, editor/Auth/RLS pendiente y lectura pública de imagen real no verificada.
-- React + Vite está confirmado para el frontend nuevo, que todavía no existe bajo `apps/`; las librerías provisionales siguen abiertas.
+- La base del frontend React + Vite está en `apps/web`; no equivale a un MVP implementado.
 - GitHub Issues de `iam-facea/IAM-FACEA-Page` es el único tracker y sus operaciones remotas conservan sus propias autorizaciones.
 - `<workspace>/ui-prototypes` continúa como propuesta externa no creada.
 
@@ -102,7 +102,7 @@ Los proyectos legacy son externos y de sólo lectura por defecto. Su contrato hi
 1. Inspeccionar el estado Git y el diff actuales antes de atribuir vigencia a cualquier antecedente, y confirmar que `supabase/config.toml` sigue fuera de cualquier entrega.
 2. Decidir por separado commits, cierre de issues y publicación; no adelantar push, PR ni merge.
 3. Mantener visible que la correspondencia de las 23 versiones está verificada sólo por historial. Por decisión explícita, dejar para otro alcance el recorrido autenticado de editor/Auth/RLS y no realizar una carga real de imagen sin una vía y autoridad aprobadas de limpieza; no repetir como pendientes los controles públicos, anónimos ni la comparación de migraciones ya observados.
-4. Crear el frontend nuevo React + Vite para el MVP inmediato con el refinamiento mínimo necesario. Si persiste una pregunta concreta de alcance después de consultar la documentación, proponer un `grill-with-docs` focalizado bajo una autorización separada; Wayfinder no es un requisito previo.
+4. Continuar el frontend React + Vite desde `apps/web` con el refinamiento mínimo necesario para el MVP inmediato. Si persiste una pregunta concreta de alcance después de consultar la documentación, proponer un `grill-with-docs` focalizado bajo una autorización separada; Wayfinder no es un requisito previo.
 5. Reservar Wayfinder para un segundo horizonte de decisiones de evolución interdependientes y usar GitHub Issues como tracker.
 6. Mantener el archivo raw fuera de publicación hasta una evaluación explícita de la Etapa 10.
 7. No tratar fixtures Auth transaccionales como provisión de una identidad real ni exponer secretos o claves privilegiadas al cliente.

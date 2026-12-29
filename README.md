@@ -1,6 +1,6 @@
 # IAM FACEA
 
-Repositorio independiente para evolucionar el producto web de IAM FACEA sin alterar los proyectos legados. El baseline documental inicial publicado es `a13911eaf10b59a0e3587d0f44fa4ee75c870109`; ese identificador y las ramas registradas en handoffs anteriores son antecedentes, no prueba del `HEAD` actual. El repositorio no contiene todavía el frontend nuevo bajo `apps/`, pero sí contiene la base de publicaciones y las tres Supabase Edge Functions. El equipo informó un backend desplegado en Supabase y una interfaz legacy React + Vite adaptada; esos estados externos no fueron revalidados durante esta actualización y no se presentan como disponibilidad actual verificada.
+Repositorio independiente para evolucionar el producto web de IAM FACEA sin alterar los proyectos legados. El baseline documental inicial publicado es `a13911eaf10b59a0e3587d0f44fa4ee75c870109`; ese identificador y las ramas registradas en handoffs anteriores son antecedentes, no prueba del `HEAD` actual. El repositorio contiene la [base del frontend nuevo](./apps/web/README.md), la base de publicaciones y las tres Supabase Edge Functions. El equipo informó un backend desplegado en Supabase y una interfaz legacy React + Vite adaptada; esos estados externos no fueron revalidados durante esta actualización y no se presentan como disponibilidad actual verificada.
 
 ## Empezar por acá
 
@@ -12,8 +12,7 @@ Leer estos documentos no autoriza desarrollar, iniciar servicios, instalar, usar
 
 ## Estado actual
 
-- `apps/` sigue siendo una reserva documental: el frontend nuevo no fue creado.
-- React + Vite es la decisión confirmada para ese frontend. TypeScript, Node.js, npm, Supabase JS y las demás librerías siguen provisionales o abiertas hasta la planificación técnica.
+- `apps/web` contiene la base React + Vite con TypeScript, Node.js 22 LTS y npm 10; todavía no implementa las pantallas ni la integración del MVP. Para instalar y compilar, seguí la [guía del frontend](./apps/web/README.md).
 - `supabase/` contiene 23 migraciones, las tres Edge Functions del contrato de publicaciones y sus adaptadores. La [verificación de integración del backend MVP](./docs/development/mvp-backend-integration-verification.md) registró una reconstrucción local limpia con 54/54 pruebas pgTAP y 117/117 pruebas Deno.
 - El equipo había informado el backend del MVP desplegado en Supabase Cloud y el frontend legacy React + Vite adaptado y desplegado en Render. Para el backend, el issue #41 aportó verificación Cloud parcial y confirmó que las 23 versiones locales coinciden con el historial remoto; esa comparación no prueba la semántica del esquema ni los datos. La verificación autenticada de Editor/Auth/RLS sigue pendiente por decisión explícita. El estado del frontend externo continúa como reporte del equipo.
 - Vercel Blob continúa como proveedor inicial elegido. Por decisión explícita no se realizó una carga real que dejara estado persistente sin limpieza autorizada, por lo que la carga y lectura pública de una imagen real siguen pendientes.
@@ -52,7 +51,7 @@ El [historial de trabajo](./docs/migration/work-history/README.md) y el wrapper 
 │   ├── AGENTS.md
 │   ├── GLOSSARY.md
 │   ├── README.md
-│   ├── apps/                       # reserva documental; sin aplicación nueva
+│   ├── apps/                       # aplicaciones del producto; frontend base en apps/web
 │   ├── docs/                       # producto, agentes, desarrollo, migración y arquitectura
 │   └── supabase/                   # base, Edge Functions, migraciones, seed y tests; config ignorada
 └── ui-prototypes/                  # propuesta opcional; no creada
@@ -62,6 +61,6 @@ El [historial de trabajo](./docs/migration/work-history/README.md) y el wrapper 
 
 ## Próximo paso
 
-Seguí la [hoja de ruta](./docs/product/implementation-roadmap.md): antes de crear el frontend nuevo, revisá el backend actual con los checks disponibles y obtené evidencia vigente de los servicios externos de los que dependa el MVP. Después planificá el alcance inmediato sin adelantar las capacidades futuras del Screen Map. Crear la aplicación, instalar dependencias, iniciar servicios, operar sobre GitHub, hacer commit o publicar requiere autorización específica.
+Para continuar el frontend, seguí el [alcance del MVP](./docs/product/mvp-scope.md) y la [hoja de ruta](./docs/product/implementation-roadmap.md). Antes de depender de servicios externos, obtené evidencia vigente con los checks disponibles. Instalar dependencias, iniciar servicios, operar sobre GitHub, hacer commit o publicar requiere autorización específica.
 
 El refinamiento semántico, funcional e histórico de las fuentes raw continúa en la Etapa 10. El contrato MVP aprobado no convierte el archivo legacy en normativa, y los reportes del equipo sobre Supabase Cloud, Render o almacenamiento no sustituyen una verificación actual.

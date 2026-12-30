@@ -5,9 +5,11 @@ import { pathToFileURL } from 'node:url'
 import { createRequire } from 'node:module'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
 import ts from 'typescript'
 import i18next from 'i18next'
 import { loadPublications, formatPublicationDate } from '../src/landing/publications-api.ts'
+import * as api from '../src/landing/publications-api.ts'
 
 const require = createRequire(import.meta.url)
 const { I18nextProvider } = require('react-i18next')
@@ -16,11 +18,12 @@ const js = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.React
   .replace('"react/jsx-runtime"', JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
   .replace("'react'", JSON.stringify(pathToFileURL(require.resolve('react')).href))
   .replace("'react-i18next'", JSON.stringify(pathToFileURL(require.resolve('react-i18next')).href))
+  .replace("'react-router-dom'", JSON.stringify(import.meta.resolve('react-router-dom')))
   .replace("'./publications-api'", JSON.stringify(new URL('../src/landing/publications-api.ts', import.meta.url).href))
 const { PublicationsView } = await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`)
 const item = { id: '1', title: 'Título editorial', description: 'Descripción editorial', category: 'Comunidad', publicationDate: '2026-01-01', imageUrl: 'https://example.test/image.jpg' }
 const t = key => key
-const render = state => renderToStaticMarkup(React.createElement(PublicationsView, { state, locale: 'en', t }))
+const render = state => renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(PublicationsView, { state, locale: 'en', t })))
 
 test('public list uses native GET without credentials or API headers and preserves response order', async () => {
   let request
@@ -53,36 +56,81 @@ test('carousel exposes active, neighboring and hidden cards and localized contro
   assert.match(html, /aria-label="landing.publications.next"/)
 })
 
-test('cards show editorial content without detail links and format civil dates without drift', () => {
+test('cards show editorial content with only the centered detail link and format civil dates without drift', () => {
   const html = render({ status: 'ready', items: [item] })
   for (const value of [item.title, item.description, item.category, item.imageUrl]) assert.ok(html.includes(value))
   assert.match(html, /<time datetime="2026-01-01">Jan 1, 2026<\/time>/i)
-  assert.doesNotMatch(html, /href="\/publicaciones\//)
+  assert.match(html, /href="\/publicaciones\/1"/)
   const multiple = render({ status: 'ready', items: [item, { ...item, id: '2' }, { ...item, id: '3' }] })
-  assert.doesNotMatch(multiple, /href="\/publicaciones\//)
+  assert.equal((multiple.match(/href="\/publicaciones\//g) || []).length, 1)
+  assert.doesNotMatch(multiple, /href="\/publicaciones\/[23]"/)
   assert.equal(formatPublicationDate('2026-01-01', 'es'), '1 ene 2026')
 })
 
+test('detail cover retains the title and metadata without the editorial description', async () => {
+  const source = await readFile(new URL('../src/publications/PublicationCover.tsx', import.meta.url), 'utf8')
+  const code = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
+    .replace('"react/jsx-runtime"', JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
+    .replace("'react'", JSON.stringify(pathToFileURL(require.resolve('react')).href))
+    .replace("'../landing/publications-api'", JSON.stringify(new URL('../src/landing/publications-api.ts', import.meta.url).href))
+    .replace("'./cover-scroll'", JSON.stringify(new URL('../src/publications/cover-scroll.ts', import.meta.url).href))
+    .replace("import './publication-cover.css';", '')
+  const { PublicationCover } = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)
+  const description = 'Full editorial text '.repeat(80) + 'END OF DESCRIPTION'
+  const html = renderToStaticMarkup(React.createElement(PublicationCover, { item: { ...item, description }, locale: 'en', label: 'Cover', headerRef: { current: null } }))
+  assert.ok(!html.includes(description))
+  assert.match(html, /<h1[^>]*>Título editorial<\/h1>/)
+  assert.match(html, /Jan 1, 2026/)
+  assert.ok(html.includes(item.category))
+})
 
-test('Landing navigation and footer retain links and social previews', async () => {
-  const compile = async path => {
-    let code = ts.transpileModule(await readFile(new URL(path, import.meta.url), 'utf8'), { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
+test('cover compensation is bounded and disabled for reduced motion', async () => {
+  const { coverOffset } = await import('../src/publications/cover-scroll.ts')
+  assert.equal(coverOffset(64, 100, 500, false), 0)
+  assert.equal(coverOffset(64, -50, 500, false), 114)
+  assert.equal(coverOffset(64, -600, 500, false), 500)
+  assert.equal(coverOffset(64, -50, 500, true), 0)
+})
+
+test('shared navigation and footer retain Landing links and omit previews on detail', async () => {
+  const compile = async (path, replace) => {
+    const input = await readFile(new URL(path, import.meta.url), 'utf8')
+    let code = ts.transpileModule(input, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
       .replace('"react/jsx-runtime"', JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
       .replace("'react'", JSON.stringify(pathToFileURL(require.resolve('react')).href))
       .replace("'react-i18next'", JSON.stringify(pathToFileURL(require.resolve('react-i18next')).href))
+      .replace("'react-router-dom'", JSON.stringify(import.meta.resolve('react-router-dom')))
       .replace(/import (\w+) from ['"]\.\/assets\/[^'"]+['"];?/g, 'const $1 = "asset";')
-      .replace(/import \{ instagram \} from ['"]\.\/LandingNavigation['"];?/, 'const instagram = "https://example.test";')
+    code = replace(code)
     return import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)
   }
-  const { LandingNavigation } = await compile('../src/landing/LandingNavigation.tsx')
-  const { SocialAndFooter } = await compile('../src/landing/LandingStaticSections.tsx')
+  const { LandingNavigation } = await compile('../src/landing/LandingNavigation.tsx', code => code)
+  const { SocialAndFooter } = await compile('../src/landing/LandingStaticSections.tsx', code => code.replace(/import \{ instagram \} from ['"]\.\/LandingNavigation['"];?/, 'const instagram = "https://example.test";'))
   const instance = i18next.createInstance()
-  await instance.init({ lng: 'en', resources: { en: { translation: { landing: { nav: { language: 'Change language' } } } } } })
-  const renderShared = component => renderToStaticMarkup(React.createElement(I18nextProvider, { i18n: instance }, React.createElement(component)))
-  const nav = renderShared(LandingNavigation)
-  assert.match(nav, /href="#publicaciones"/)
-  assert.match(nav, /aria-label="Change language"/)
-  const footer = renderShared(SocialAndFooter)
-  assert.match(footer, /id="social-media-heading"/)
-  assert.match(footer, /href="#publicaciones"/)
+  await instance.init({ lng: 'en', resources: { en: { translation: { detail: { back: 'Back to publications' }, landing: { nav: { language: 'Change language', publications: 'Publications' } } } } } })
+  const renderShared = (component, props) => renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(I18nextProvider, { i18n: instance }, React.createElement(component, props))))
+  const landingNav = renderShared(LandingNavigation, {})
+  const detailNav = renderShared(LandingNavigation, { detail: true })
+  assert.match(landingNav, /href="#publicaciones"/)
+  assert.match(landingNav, /aria-label="Change language"/)
+  assert.match(detailNav, /<header[^>]*sticky[^>]*h-16/)
+  assert.match(detailNav, /href="\/#publicaciones"/)
+  assert.match(detailNav, /class="hidden flex-1 justify-center sm:flex"><span[^>]*>Publications/)
+  assert.match(detailNav, /class="flex shrink-0 items-center justify-end gap-2 sm:gap-4 sm:flex-1"/)
+  assert.match(detailNav, /aria-label="Change language"/)
+  const landingFooter = renderShared(SocialAndFooter, {})
+  const detailFooter = renderShared(SocialAndFooter, { detail: true })
+  assert.match(landingFooter, /id="social-media-heading"/)
+  assert.doesNotMatch(detailFooter, /id="social-media-heading"/)
+  assert.match(detailFooter, /href="\/#publicaciones"/)
+})
+
+test('public detail fetches the requested id anonymously and distinguishes missing from errors', async () => {
+  let request
+  assert.deepEqual(await api.loadPublication('https://example.test/', 'abc', async (...args) => { request = args; return { ok: true, json: async () => item } }), item)
+  assert.deepEqual(request, ['https://example.test/functions/v1/publications/abc', { method: 'GET', credentials: 'omit' }])
+  assert.equal(await api.loadPublication('https://example.test', 'abc', async () => ({ ok: false, status: 404 })), null)
+  await assert.rejects(api.loadPublication('', 'abc'))
+  await assert.rejects(api.loadPublication('https://example.test', 'abc', async () => ({ ok: false, status: 500 })))
+  await assert.rejects(api.loadPublication('https://example.test', 'abc', async () => { throw Error('network') }))
 })

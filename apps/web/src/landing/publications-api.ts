@@ -17,6 +17,14 @@ export async function loadPublications(baseUrl: string, fetcher: typeof fetch = 
   return page
 }
 
+export async function loadPublication(baseUrl: string, id: string, fetcher: typeof fetch = fetch): Promise<Publication | null> {
+  if (!baseUrl.trim()) throw new Error('Missing Supabase URL')
+  const response = await fetcher(`${baseUrl.trim().replace(/\/+$/, '')}/functions/v1/publications/${encodeURIComponent(id)}`, { method: 'GET', credentials: 'omit' })
+  if (response.status === 404) return null
+  if (!response.ok) throw new Error('Publication request failed')
+  return response.json()
+}
+
 export function formatPublicationDate(date: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 }

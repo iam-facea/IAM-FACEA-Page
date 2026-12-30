@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.fade-in-up { animation: fadeInUp .8s ease-out both; }
+.carousel-stage {
+  --carousel-card-width: min(86vw, 420px);
+  --carousel-bottom-space: 40px;
+  position: relative;
+  width: 100%;
+  height: calc(var(--carousel-card-width) * .75 + var(--carousel-bottom-space));
+  touch-action: pan-y;
+}
+.news-card { position: absolute; left: 50%; top: 0; width: var(--carousel-card-width); aspect-ratio: 4 / 3; transition: transform 700ms cubic-bezier(.25, 1, .35, 1), opacity 700ms cubic-bezier(.25, 1, .35, 1); }
+.news-card[data-position="active"] { transform: translateX(-50%) scale(1); opacity: 1; z-index: 30; }
+.news-card[data-position="previous"], .news-card[data-position="next"] { opacity: .4; z-index: 20; cursor: pointer; }
+.news-card[data-position="previous"] { transform: translateX(-150%) scale(.85); }
+.news-card[data-position="next"] { transform: translateX(50%) scale(.85); }
+.news-card[data-position="previous"]:hover, .news-card[data-position="next"]:hover { opacity: 1; }
+.news-card[data-position="hidden"] { opacity: 0; z-index: 10; pointer-events: none; }
+.news-card[data-position="hidden"].is-left { transform: translateX(-250%) scale(.7); }
+.news-card[data-position="hidden"].is-right { transform: translateX(150%) scale(.7); }
+.carousel-arrow { position: absolute; top: 50%; z-index: 40; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; color: white; background: rgb(255 255 255 / .1); }
+.carousel-arrow-previous { left: 0; }
+.carousel-arrow-next { right: 0; }
+@media (min-width: 640px) {
+  .carousel-stage { --carousel-card-width: min(75vw, 480px); }
+  .news-card[data-position="previous"], .news-card[data-position="next"] { opacity: .5; }
+  .news-card[data-position="previous"] { transform: translateX(-140%) scale(.85); }
+  .news-card[data-position="next"] { transform: translateX(40%) scale(.85); }
+}
+@media (min-width: 768px) {
+  .carousel-stage { --carousel-card-width: min(75vw, 500px); --carousel-bottom-space: 50px; }
+}
+@media (min-width: 1024px) { .news-card[data-position="previous"] { transform: translateX(-165%) scale(.85); } .news-card[data-position="next"] { transform: translateX(65%) scale(.85); } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

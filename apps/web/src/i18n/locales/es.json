@@ -2,5 +2,108 @@
   "foundation": {
     "title": "IAM FACEA",
     "description": "Base del frontend"
+  },
+  "landing": {
+    "nav": {
+      "home": "Inicio",
+      "about": "Nosotros",
+      "history": "Histórico",
+      "publications": "Publicaciones",
+      "activities": "Actividades",
+      "language": "Cambiar idioma",
+      "menu": "Abrir menú",
+      "signIn": "Iniciar sesión",
+      "logo": "Logo de IAM FACEA"
+    },
+    "hero": {
+      "title": "IAM FACEA",
+      "subtitle": "Instituto de Alumnos Misioneros de la Facultad de Ciencias Económicas y de la Administración",
+      "image": "Comunidad IAM FACEA"
+    },
+    "about": {
+      "eyebrow": "QUIÉNES SOMOS",
+      "title": "Una comunidad para crecer en la fe y servir juntos",
+      "intro": "En IAM FACEA compartimos la fe, fortalecemos el compañerismo y creamos oportunidades para que cada estudiante participe, crezca y sirva a los demás.",
+      "mission": {
+        "title": "Misión",
+        "text": "Acercar a los jóvenes a Dios mediante el estudio de la Biblia, actividades diversas y el compañerismo, fortaleciendo su fe y sentido de pertenencia."
+      },
+      "vision": {
+        "title": "Visión",
+        "text": "Ser una comunidad unida donde cada estudiante pueda crecer espiritualmente, desarrollar sus capacidades y encontrar oportunidades para servir y compartir su fe."
+      },
+      "values": {
+        "title": "Valores",
+        "text": "Promovemos el trabajo en equipo, el apoyo mutuo, el compromiso y el servicio, construyendo una comunidad basada en el respeto, el compañerismo y el amor a Dios."
+      }
+    },
+    "publications": {
+      "eyebrow": "ÚLTIMAS NOTICIAS",
+      "title": "Novedades FACEA",
+      "all": "Ver todas las noticias",
+      "loading": "Cargando publicaciones…",
+      "empty": "Todavía no hay publicaciones.",
+      "unavailable": "No pudimos cargar las publicaciones.",
+      "pause": "Pausar el carrusel",
+      "play": "Reanudar el carrusel",
+      "previous": "Publicación anterior",
+      "next": "Publicación siguiente",
+      "goTo": "Ir a la publicación"
+    },
+    "history": {
+      "eyebrow": "NUESTRA HISTORIA",
+      "title": "Conocé cómo comenzó nuestra misión",
+      "text": "IAM FACEA nació en el año 2008 como una iniciativa impulsada por estudiantes, la administración de FACEA y Capellanía, con el propósito de crear un espacio donde los alumnos pudieran desarrollar actividades misioneras acordes a su formación profesional y fortalecer su crecimiento espiritual. Desde entonces, el instituto ha acompañado a distintas generaciones de estudiantes mediante proyectos de servicio, evangelismo y formación cristiana.",
+      "cta": "Conocé nuestra historia",
+      "image": "Foto histórica IAM FACEA"
+    },
+    "activities": {
+      "title": "Nuestra Vida Universitaria",
+      "sabbath": {
+        "title": "Escuela Sabática",
+        "text": "Estudio profundo y aplicado de las Escrituras cada sábado por la mañana, en un ambiente ameno y participativo."
+      },
+      "faros": {
+        "title": "Grupo Faros",
+        "text": "Un grupo de fe que se reúne en hogares, templos o lugares públicos para compartir la vida, la Biblia y actividades recreativas y didácticas."
+      },
+      "events": {
+        "title": "Eventos Sociales",
+        "text": "Compartimos diferentes actividades y encuentros para conocernos mejor, fortalecer nuestras amistades y disfrutar juntos de la vida universitaria."
+      },
+      "team": {
+        "title": "Nuestro equipo",
+        "text": "Contamos con un gran equipo de personas comprometidas que, con dedicación y trabajo en conjunto, apoyan las distintas actividades de nuestro grupo misionero y hacen posible llevar adelante nuestra misión."
+      }
+    },
+    "support": {
+      "eyebrow": "Involucrate",
+      "title": "Sumate a nuestra misión",
+      "text": "Tu colaboración, ya sea a través de donaciones materiales, económicas o brindando tu tiempo, es fundamental para que sigamos llevando luz a quienes más lo necesitan. Juntos podemos transformar realidades.",
+      "cta": "Cómo colaborar",
+      "image": "Comunidad IAM FACEA reunida al aire libre"
+    },
+    "social": {
+      "title": "Mira nuestras redes sociales",
+      "intro": "Un vistazo a nuestra comunidad en Instagram.",
+      "list": "Vistas previas de Instagram",
+      "link": "Ver IAM FACEA en Instagram: {{image}}",
+      "library": "Decoración de un encuentro de IAM FACEA en la biblioteca",
+      "bonfire": "Fogata compartida en comunidad",
+      "cup": "Estudiantes presentando una copa de FACEA",
+      "music": "Grupo de estudiantes y músicos reunidos en la biblioteca",
+      "community": "Comunidad reunida en un encuentro en la biblioteca"
+    },
+    "footer": {
+      "intro": "Instituto Misionero Facultad de Ciencias Económicas y Administración, Universidad Adventista del Plata.",
+      "navigation": "Navegación",
+      "contact": "Contacto",
+      "addressLine1": "25 de Mayo 99, E3103XAF",
+      "addressLine2": "Libertador San Martín, Entre Ríos",
+      "legal": "Legal",
+      "privacy": "Política de privacidad",
+      "terms": "Términos y condiciones",
+      "rights": "© 2026 IAM FACEA. Todos los derechos reservados."
+    }
   }
 }

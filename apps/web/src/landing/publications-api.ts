@@ -1,0 +1,22 @@
+export type Publication = {
+  id: string
+  title: string
+  description: string
+  category: string
+  publicationDate: string
+  imageUrl: string
+}
+export type PublicationPage = { items: Publication[]; nextCursor: string | null }
+
+export async function loadPublications(baseUrl: string, fetcher: typeof fetch = fetch): Promise<PublicationPage> {
+  if (!baseUrl.trim()) throw new Error('Missing Supabase URL')
+  const response = await fetcher(`${baseUrl.trim().replace(/\/+$/, '')}/functions/v1/publications?limit=5`, { method: 'GET', credentials: 'omit' })
+  if (!response.ok) throw new Error('Publications request failed')
+  const page: PublicationPage = await response.json()
+  if (!Array.isArray(page.items)) throw new Error('Invalid publications response')
+  return page
+}
+
+export function formatPublicationDate(date: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
+}

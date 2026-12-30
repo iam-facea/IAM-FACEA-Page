@@ -1,6 +1,6 @@
 # Frontend de IAM FACEA
 
-`apps/web` contiene la Landing localizada. La vista previa consulta el listado público de Supabase sin sesión ni credenciales. Esta entrega no incluye la pantalla de detalle.
+`apps/web` contiene la Landing localizada. La vista previa y el detalle consultan las rutas públicas de Supabase sin sesión ni credenciales. La tarjeta central abre `/publicaciones/:id`, que también admite acceso directo. El servidor de despliegue debe devolver el HTML de la aplicación para rutas desconocidas (SPA fallback).
 
 ## Instalar y compilar desde un checkout limpio
 
@@ -32,10 +32,20 @@ VITE_SUPABASE_URL=http://127.0.0.1:54321 npm run dev -- --host 127.0.0.1
 - `npm run preview`: sirve localmente el resultado del último build; no es un servidor de producción.
 - `npm test`: verifica los catálogos y los estados y contrato de la vista previa de publicaciones con el runner integrado de Node.js y respuestas simuladas.
 
+## Regresión de detalle en Chrome
+
+Con las dependencias ya instaladas, Node.js 22 y Chrome instalado, desde la raíz del repositorio (ajustá la ruta al ejecutable):
+
+```sh
+CHROME_BIN="/ruta/al/ejecutable/chrome" node apps/web/test/publication-detail-browser.mjs
+```
+
+En PowerShell: `$env:CHROME_BIN = 'C:\Program Files\Google\Chrome\Application\chrome.exe'; node apps/web/test/publication-detail-browser.mjs`. La prueba inicia Vite y Chrome headless temporalmente en loopback, utiliza una publicación sintética y un portapapeles simulado, bloquea solicitudes externas y no necesita Supabase ni escribe en la base. Comprueba el detalle en español a 320 px, la visibilidad del botón Compartir, la ausencia de desbordamiento horizontal y la URL copiada mediante un clic real de DevTools. Al finalizar cierra los procesos y elimina su perfil temporal. No requiere instalar dependencias adicionales.
+
 ## Dependencias iniciales
 
 - **React y React DOM:** renderizado de la aplicación.
-- **React Router:** dependencia instalada para una entrega posterior; esta Landing no usa rutas de detalle.
+- **React Router:** rutas públicas de Landing y detalle.
 - **Vite y su plugin de React:** servidor de desarrollo, Fast Refresh y build.
 - **Tailwind CSS 3:** compila las clases del HTML de referencia sin usar el script CDN del prototipo.
 - **TypeScript y tipos de React, React DOM y Node.js:** validación del código y de la configuración de Vite.

@@ -3,6 +3,17 @@
     "title": "IAM FACEA",
     "description": "Frontend foundation"
   },
+  "detail": {
+    "share": "Share publication",
+    "linkCopied": "Link copied.",
+    "manualCopy": "Copy the publication link",
+    "back": "Back to publications",
+    "loading": "Loading publication…",
+    "notFound": "Publication not found.",
+    "unavailable": "We couldn’t load the publication.",
+    "comingSoon": "Content coming soon",
+    "comingSoonText": "Publication content will be added in a future version."
+  },
   "landing": {
     "nav": {
       "home": "Home",

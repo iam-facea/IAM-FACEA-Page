@@ -3,6 +3,17 @@
     "title": "IAM FACEA",
     "description": "Base del frontend"
   },
+  "detail": {
+    "share": "Compartir publicación",
+    "linkCopied": "Enlace copiado.",
+    "manualCopy": "Copiá el enlace de la publicación",
+    "back": "Volver a publicaciones",
+    "loading": "Cargando publicación…",
+    "notFound": "No se encontró la publicación.",
+    "unavailable": "No pudimos cargar la publicación.",
+    "comingSoon": "Contenido próximamente",
+    "comingSoonText": "El contenido de las publicaciones se incorporará en una siguiente versión."
+  },
   "landing": {
     "nav": {
       "home": "Inicio",

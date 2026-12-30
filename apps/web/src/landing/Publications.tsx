@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { formatPublicationDate, loadPublications, type Publication } from './publications-api'
 
@@ -39,6 +40,7 @@ export function PublicationsView({ state, locale, t }: { state: State; locale: s
       if (offset < -count / 2) offset += count
       const position = offset === 0 ? 'active' : offset === -1 ? 'previous' : offset === 1 ? 'next' : 'hidden'
       return <article key={item.id} data-position={position} aria-current={position === 'active' ? 'true' : undefined} aria-hidden={position === 'hidden' ? 'true' : undefined} tabIndex={position === 'previous' || position === 'next' ? 0 : undefined} role={position === 'previous' || position === 'next' ? 'button' : undefined} aria-label={position === 'previous' || position === 'next' ? item.title : undefined} onClick={() => { if (!swiped.current && (position === 'previous' || position === 'next')) setActive(index); swiped.current = false }} onKeyDown={event => { if ((event.key === 'Enter' || event.key === ' ') && (position === 'previous' || position === 'next')) { event.preventDefault(); setActive(index) } }} className={`news-card group/card rounded-xl overflow-hidden shadow-2xl ${offset < 0 ? 'is-left' : 'is-right'}`}>
+      {position === 'active' && <Link to={`/publicaciones/${encodeURIComponent(item.id)}`} aria-label={item.title} onClick={event => { if (swiped.current) { event.preventDefault(); swiped.current = false } }} className="absolute inset-0 z-10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-white" />}
       <img alt="" loading="lazy" src={item.imageUrl} className="absolute inset-0 w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-700" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/35 to-transparent" />
       <div className="absolute top-6 left-6 right-6 flex items-center justify-between gap-2">

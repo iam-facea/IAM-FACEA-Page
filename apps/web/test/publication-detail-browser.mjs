@@ -85,6 +85,8 @@ try {
   await cdp('Fetch.enable', { patterns: [{ urlPattern: '*' }] })
   await cdp('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false })
   await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(navigator, 'clipboard', { value: { writeText: async value => { window.__copied = value } } })` })
+  await cdp('Page.navigate', { url: `${origin}/index.html` })
+  await waitFor(() => evaluate(`location.pathname === '/index.html' && !!document.querySelector('#inicio h1') && !!document.querySelector('#publicaciones')`), 'Landing at the explicit index document URL')
   const path = `/publicaciones/${id}`
   await cdp('Page.navigate', { url: `${origin}${path}?from=test#section` })
   const geometry = await waitFor(() => evaluate(`(() => {

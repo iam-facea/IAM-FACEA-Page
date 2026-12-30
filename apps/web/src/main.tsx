@@ -20,4 +20,9 @@ function RouteScroll() {
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing application root')
 const app = createRoot(root)
-void i18nReady.then(() => app.render(<BrowserRouter><RouteScroll /><Routes><Route path="/" element={<Landing publications={<Publications />} />} /><Route path="/publicaciones/:id" element={<PublicationDetail />} /></Routes></BrowserRouter>))
+const landing = <Landing publications={<Publications />} />
+void i18nReady.then(() => app.render(<BrowserRouter><RouteScroll /><Routes>
+  <Route path="/" element={landing} />
+  <Route path="/index.html" element={landing} />
+  <Route path="/publicaciones/:id" element={<PublicationDetail />} />
+</Routes></BrowserRouter>))

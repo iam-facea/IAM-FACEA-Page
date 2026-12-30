@@ -74,7 +74,25 @@ No supongas que una autorización de publicación anterior sigue vigente, que `d
 
 `main` es la rama estable y permanece fuera de este cierre. `develop` es la rama de integración prevista, pero su estado remoto y cualquier merge deben verificarse, no suponerse. Un handoff histórico registró el issue #3 en `feat/db-publications-schema` sobre `8d7c54b`, con cambios locales sin commit y sin permiso de entrega pública; ese registro no describe automáticamente la rama actual. No afirmes commit, push, PR, merge o cierre del issue hasta observar evidencia y autorización.
 
-Las ramas `feat/*`, `fix/*` o `task/*` se crean desde la base acordada sólo cuando comienza su trabajo y no por adelantado. Cambiar la rama por defecto o modificar `main` exige una decisión separada.
+Creá cada rama de trabajo desde la base acordada, sólo al empezar. Usá `<tipo>/<issue>-<slug>` si hay un issue asociado y `<tipo>/<slug>` si el alcance se acordó sin issue. Escribí el slug en minúsculas, sin tildes y con guiones entre palabras.
+
+| Tipo | Cuándo usarlo | Ejemplo |
+| --- | --- | --- |
+| `feat` | Incorporar una funcionalidad | `feat/42-frontend-foundation` |
+| `fix` | Corregir un defecto | `fix/36-supabase-service-role-permissions` |
+| `task` | Documentar, verificar o hacer mantenimiento | `task/40-close-mvp-scope-references` |
+
+Aplicá esta convención a las ramas nuevas, sin renombrar las existentes. Cambiar la rama por defecto o modificar `main` exige una decisión separada.
+
+## Commits
+
+Para cada commit autorizado, usá [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/): `<tipo>(<alcance>): <descripción>` o `<tipo>: <descripción>` si el alcance no aporta contexto. Elegí el tipo por el cambio, no por el prefijo de la rama. Escribí un resumen breve en inglés, en imperativo y sin punto final.
+
+- `feat(web): scaffold the MVP frontend`
+- `fix(supabase): restrict publication service role privileges`
+- `docs: define publications MVP scope`
+
+El formato no reemplaza la aprobación humana requerida por el [flujo de desarrollo](./docs/development/workflow.md).
 
 ## Criterio técnico
 

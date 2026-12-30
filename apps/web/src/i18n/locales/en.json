@@ -2,5 +2,108 @@
   "foundation": {
     "title": "IAM FACEA",
     "description": "Frontend foundation"
+  },
+  "landing": {
+    "nav": {
+      "home": "Home",
+      "about": "About us",
+      "history": "History",
+      "publications": "Publications",
+      "activities": "Activities",
+      "language": "Change language",
+      "menu": "Open menu",
+      "signIn": "Sign in",
+      "logo": "IAM FACEA logo"
+    },
+    "hero": {
+      "title": "IAM FACEA",
+      "subtitle": "Missionary Student Institute of the Faculty of Economics and Administration",
+      "image": "IAM FACEA community"
+    },
+    "about": {
+      "eyebrow": "WHO WE ARE",
+      "title": "A community to grow in faith and serve together",
+      "intro": "At IAM FACEA, we share our faith, build fellowship, and create opportunities for every student to take part, grow, and serve others.",
+      "mission": {
+        "title": "Mission",
+        "text": "To bring young people closer to God through Bible study, activities, and fellowship, strengthening their faith and sense of belonging."
+      },
+      "vision": {
+        "title": "Vision",
+        "text": "To be a close-knit community where every student can grow spiritually, develop their abilities, and find ways to serve and share their faith."
+      },
+      "values": {
+        "title": "Values",
+        "text": "We foster teamwork, mutual support, commitment, and service, building a community rooted in respect, fellowship, and love for God."
+      }
+    },
+    "publications": {
+      "eyebrow": "LATEST NEWS",
+      "title": "FACEA News",
+      "all": "See all news",
+      "loading": "Loading publications…",
+      "empty": "No publications yet.",
+      "unavailable": "We couldn’t load the publications.",
+      "pause": "Pause carousel",
+      "play": "Resume carousel",
+      "previous": "Previous publication",
+      "next": "Next publication",
+      "goTo": "Go to publication"
+    },
+    "history": {
+      "eyebrow": "OUR HISTORY",
+      "title": "Discover how our mission began",
+      "text": "IAM FACEA started in 2008 as an initiative led by students, the FACEA administration, and the chaplaincy. It created a space for students to pursue mission activities connected to their professional studies and grow spiritually. Since then, the institute has supported generations of students through service, outreach, and Christian education projects.",
+      "cta": "Learn about our history",
+      "image": "Historic IAM FACEA photograph"
+    },
+    "activities": {
+      "title": "Our Campus Life",
+      "sabbath": {
+        "title": "Sabbath School",
+        "text": "In-depth, practical study of Scripture every Saturday morning in a friendly, participatory setting."
+      },
+      "faros": {
+        "title": "Faros Group",
+        "text": "A faith group that meets in homes, churches, or public spaces to share life, study the Bible, and enjoy recreational and educational activities."
+      },
+      "events": {
+        "title": "Social Events",
+        "text": "We get together for activities that help us get to know one another, strengthen our friendships, and enjoy campus life together."
+      },
+      "team": {
+        "title": "Our team",
+        "text": "Our dedicated team works together to support our missionary group’s activities and make its mission possible."
+      }
+    },
+    "support": {
+      "eyebrow": "Get involved",
+      "title": "Join our mission",
+      "text": "Your support, whether through supplies, financial gifts, or your time, helps us keep bringing light to those who need it most. Together we can change lives.",
+      "cta": "How to help",
+      "image": "The IAM FACEA community gathered outdoors"
+    },
+    "social": {
+      "title": "Find us on social media",
+      "intro": "A look at our community on Instagram.",
+      "list": "Instagram previews",
+      "link": "See IAM FACEA on Instagram: {{image}}",
+      "library": "Decorations for an IAM FACEA gathering in the library",
+      "bonfire": "A community bonfire",
+      "cup": "Students presenting a FACEA trophy",
+      "music": "Students and musicians gathered in the library",
+      "community": "Community members gathered in the library"
+    },
+    "footer": {
+      "intro": "Missionary Institute, Faculty of Economics and Administration, River Plate Adventist University.",
+      "navigation": "Navigation",
+      "contact": "Contact",
+      "addressLine1": "25 de Mayo 99, E3103XAF",
+      "addressLine2": "Libertador San Martín, Entre Ríos",
+      "legal": "Legal",
+      "privacy": "Privacy policy",
+      "terms": "Terms and conditions",
+      "rights": "© 2026 IAM FACEA. All rights reserved."
+    }
   }
 }

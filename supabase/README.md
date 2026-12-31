@@ -98,6 +98,21 @@ The repository implements all three Edge Functions under `supabase/functions/` c
   - Action 6: `PUT /functions/v1/editor-publications/{id}` (full replacement, checks image reassignment, returns 200).
   - Action 7: `DELETE /functions/v1/editor-publications/{id}` (idempotent soft deletion, returns 204 No Content).
 
+### Opt-in persistent local image storage
+
+Vercel Blob remains the default when `PUBLICATION_IMAGE_STORAGE` is unset. For local development only, the images function can instead use the local Supabase Storage service and its existing Docker volume. This does not change editor authentication or authorization: configure the normal local editor identity first. Do not use this mode with hosted Supabase.
+
+Before starting the function, explicitly create a **public** bucket named `publication-images-local` in the local Supabase Studio Storage UI. Do not add anonymous insert, update, or delete policies; a public bucket permits public reads, not anonymous writes. The application does not create the bucket at startup. Use only the local Studio, and never create it in Cloud as part of this procedure.
+
+Configure the local `images` function environment through the local function-serving mechanism, without committing or sharing environment files or secrets:
+
+- `PUBLICATION_IMAGE_STORAGE=supabase-local` selects local storage; omit it to retain the existing Blob default.
+- `LOCAL_PUBLICATION_IMAGE_ORIGIN=http://127.0.0.1:54321` is an example browser-facing local API origin; use the actual local API port. Only HTTP `localhost` or `127.0.0.1` origins are accepted, with no userinfo, path, query or fragment.
+- `SUPABASE_URL` is the separate server-side API URL supplied to the function: local loopback, `http://kong:8000`, or `http://supabase_kong_<local-project>:8000`. Hosted URLs are rejected in local mode.
+- `SUPABASE_SERVICE_ROLE_KEY` is supplied server-side by the local runtime. Never put it in frontend variables, source files, documentation examples, or client code. Local mode does not require `BLOB_READ_WRITE_TOKEN`.
+
+Objects survive function restarts through the existing local Storage volume, not through the function process. Persistence across database reset, stack removal, volume deletion, or bucket recreation is not guaranteed; those operations can affect unrelated local data and require separate authorization. Actual Docker persistence and public reads need a separate integration verification.
+
 ### Run Edge Function tests
 
 Run the Deno test suite using the verified containerized runtime:

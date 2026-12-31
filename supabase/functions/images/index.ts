@@ -2,7 +2,7 @@ import {
   createTimeoutFetch,
   type RequestTimeoutOptions,
 } from "../_shared/request_timeout.ts";
-import { VercelBlobStorageAdapter } from "../_shared/vercel_blob_storage_adapter.ts";
+import { createImageStorage } from "./storage_configuration.ts";
 import { createImagesHandler, type DatabaseClient } from "./handler.ts";
 
 export class SupabaseRestDatabaseClient implements DatabaseClient {
@@ -136,9 +136,14 @@ if (import.meta.main) {
   const serviceRoleKey = requiredEnvironmentVariable(
     "SUPABASE_SERVICE_ROLE_KEY",
   );
-  const blobToken = requiredEnvironmentVariable("BLOB_READ_WRITE_TOKEN");
+  const storage = createImageStorage({
+    supabaseUrl,
+    serviceRoleKey,
+    mode: Deno.env.get("PUBLICATION_IMAGE_STORAGE"),
+    publicOrigin: Deno.env.get("LOCAL_PUBLICATION_IMAGE_ORIGIN"),
+    blobToken: Deno.env.get("BLOB_READ_WRITE_TOKEN"),
+  });
   const db = new SupabaseRestDatabaseClient(supabaseUrl, serviceRoleKey);
-  const storage = new VercelBlobStorageAdapter({ token: blobToken });
 
   Deno.serve(createImagesHandler({ storage, db }));
 }

@@ -97,6 +97,7 @@ function createHarness(options: HarnessOptions = {}) {
 
   return {
     handler: createImagesHandler({ storage, db }),
+    storage,
     stored,
     deleted,
     inserted,
@@ -154,6 +155,59 @@ Deno.test("Supabase images client applies the shared deadline to Auth requests",
   }
   assert(receivedSignal !== null && receivedSignal !== undefined);
   assertEquals(receivedSignal.aborted, true);
+});
+
+Deno.test("images handler ignores truncated Auth rejection bodies", async () => {
+  for (const status of [401, 403]) {
+    const harness = createHarness();
+    let requests = 0;
+    const db = new SupabaseRestDatabaseClient(
+      "https://project.example.invalid",
+      "synthetic-service-role-key",
+      (() => {
+        requests++;
+        return Promise.resolve(new Response(new ReadableStream({
+          start(controller) {
+            controller.error(new Error("truncated body"));
+          },
+        }), { status }));
+      }) as typeof fetch,
+    );
+    const handler = createImagesHandler({ storage: harness.storage, db });
+    const response = await handler(requestWithFile());
+    assertEquals(response.status, 401);
+    assertEquals(response.headers.get("access-control-allow-origin"), "*");
+    assertEquals(requests, 1);
+    assertEquals(harness.stored.length, 0);
+    assertEquals(harness.deleted.length, 0);
+  }
+});
+
+Deno.test("images handler compensates a rejected insert despite an error body timeout", async () => {
+  const harness = createHarness();
+  let requests = 0;
+  const db = new SupabaseRestDatabaseClient(
+    "https://project.example.invalid",
+    "synthetic-service-role-key",
+    (() => {
+      requests++;
+      if (requests === 1) return Promise.resolve(Response.json({ id: "editor-subject" }));
+      if (requests === 2) return Promise.resolve(Response.json("editor-subject"));
+      return Promise.resolve(new Response(new ReadableStream({
+        start(controller) {
+          controller.error(new RequestTimeoutError());
+        },
+      }), { status: 400 }));
+    }) as typeof fetch,
+  );
+  const handler = createImagesHandler({ storage: harness.storage, db });
+  const response = await handler(requestWithFile());
+  assertEquals(response.status, 500);
+  assertEquals(response.headers.get("access-control-allow-origin"), "*");
+  assertEquals(requests, 3);
+  assertEquals(harness.stored.length, 1);
+  assertEquals(harness.deleted.length, 1);
+  assertEquals(harness.deleted[0], `https://media.example.invalid/publications/${harness.stored[0].contentId}.png`);
 });
 
 Deno.test("images handler allows POST only", async () => {

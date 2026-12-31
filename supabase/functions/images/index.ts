@@ -18,7 +18,11 @@ export class SupabaseRestDatabaseClient implements DatabaseClient {
   ) {
     this.#baseUrl = baseUrl.replace(/\/+$/, "");
     this.#serviceRoleKey = serviceRoleKey;
-    this.#fetch = createTimeoutFetch({ ...requestTimeout, fetchFn: fetcher });
+    this.#fetch = createTimeoutFetch({
+      ...requestTimeout,
+      fetchFn: fetcher,
+      skipErrorBody: true,
+    });
   }
 
   async getAuthenticatedSubject(

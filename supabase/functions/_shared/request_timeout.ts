@@ -12,6 +12,7 @@ type TimerHandle = ReturnType<typeof setTimeout>;
 export interface RequestTimeoutOptions {
   timeoutMs?: number;
   fetchFn?: typeof fetch;
+  skipErrorBody?: boolean;
   setTimeoutFn?: (callback: () => void, delay: number) => TimerHandle;
   clearTimeoutFn?: (handle: TimerHandle) => void;
 }
@@ -63,6 +64,14 @@ export async function fetchWithTimeout(
         ...init,
         signal: controller.signal,
       });
+      if (options.skipErrorBody && !response.ok) {
+        try {
+          void response.body?.cancel().catch(() => {});
+        } catch {
+          // Discarding an unused body must not mask the response status.
+        }
+        return response;
+      }
       const bufferedResponse = response.clone();
       await bufferedResponse.arrayBuffer();
       return response;

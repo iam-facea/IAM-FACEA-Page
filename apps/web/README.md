@@ -1,6 +1,6 @@
 # Frontend de IAM FACEA
 
-`apps/web` contiene la Landing localizada. La vista previa y el detalle consultan las rutas públicas de Supabase sin sesión ni credenciales. La tarjeta central abre `/publicaciones/:id`, que también admite acceso directo. El servidor de despliegue debe devolver el HTML de la aplicación para rutas desconocidas (SPA fallback).
+`apps/web` contiene la Landing localizada y el listado público en `/publicaciones`. La vista previa, el listado y el detalle consultan las rutas públicas de Supabase sin sesión ni credenciales. El listado carga páginas con el cursor opaco del servidor; la búsqueda, categoría y orden alternativo se aplican solamente a publicaciones ya cargadas. La tarjeta central de la vista previa y las tarjetas del listado abren `/publicaciones/:id`, que también admite acceso directo. El servidor de despliegue debe devolver el HTML de la aplicación para rutas desconocidas (SPA fallback).
 
 ## Instalar y compilar desde un checkout limpio
 
@@ -40,7 +40,7 @@ Con las dependencias ya instaladas, Node.js 22 y Chrome instalado, desde la raí
 CHROME_BIN="/ruta/al/ejecutable/chrome" node apps/web/test/publication-detail-browser.mjs
 ```
 
-En PowerShell: `$env:CHROME_BIN = 'C:\Program Files\Google\Chrome\Application\chrome.exe'; node apps/web/test/publication-detail-browser.mjs`. La prueba inicia Vite y Chrome headless temporalmente en loopback, utiliza una publicación sintética y un portapapeles simulado, bloquea solicitudes externas y no necesita Supabase ni escribe en la base. Comprueba el detalle en español a 320 px, la visibilidad del botón Compartir, la ausencia de desbordamiento horizontal y la URL copiada mediante un clic real de DevTools. Al finalizar cierra los procesos y elimina su perfil temporal. No requiere instalar dependencias adicionales.
+En PowerShell: `$env:CHROME_BIN = 'C:\Program Files\Google\Chrome\Application\chrome.exe'; node apps/web/test/publication-detail-browser.mjs`. La prueba inicia Vite y Chrome headless temporalmente en loopback, utiliza una publicación sintética y un portapapeles simulado, bloquea solicitudes externas y no necesita Supabase ni escribe en la base. Comprueba el detalle en español a 320 px, la visibilidad del botón Compartir, la ausencia de desbordamiento horizontal y la URL copiada mediante un clic real de DevTools. También verifica el recorrido Landing → listado → detalle → listado, el cursor anónimo, el reintento de carga sin perder tarjetas, el filtrado local, la grilla de una, dos y tres columnas y el estado público de no encontrado con respuestas sintéticas. Al finalizar cierra los procesos y elimina su perfil temporal. No requiere instalar dependencias adicionales.
 
 ## Dependencias iniciales
 

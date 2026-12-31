@@ -6,6 +6,7 @@ import { Landing } from './landing/Landing'
 import { Publications } from './landing/Publications'
 import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { PublicationDetail } from './publications/PublicationDetail'
+import { PublicationList } from './publications/PublicationList'
 
 function RouteScroll() {
   const { hash, pathname } = useLocation()
@@ -24,5 +25,6 @@ const landing = <Landing publications={<Publications />} />
 void i18nReady.then(() => app.render(<BrowserRouter><RouteScroll /><Routes>
   <Route path="/" element={landing} />
   <Route path="/index.html" element={landing} />
+  <Route path="/publicaciones" element={<PublicationList />} />
   <Route path="/publicaciones/:id" element={<PublicationDetail />} />
 </Routes></BrowserRouter>))

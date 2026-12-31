@@ -26,7 +26,7 @@ function Flag({ lang }: { lang: 'es' | 'en' }) {
   )
 }
 
-export function LandingNavigation({ detail = false, headerRef, detailAction }: { detail?: boolean; headerRef?: RefObject<HTMLElement | null>; detailAction?: ReactNode }) {
+export function LandingNavigation({ detail = false, headerRef, detailAction, backTo = '/#publicaciones' }: { detail?: boolean; headerRef?: RefObject<HTMLElement | null>; detailAction?: ReactNode; backTo?: string }) {
   const { t, i18n } = useTranslation()
   const [menu, setMenu] = useState<'site' | 'language' | null>(null)
   const controls = useRef<HTMLDivElement>(null)
@@ -80,7 +80,7 @@ export function LandingNavigation({ detail = false, headerRef, detailAction }: {
   )
 
   if (detail) return <header ref={headerRef} className="sticky top-0 w-full z-50 flex justify-between items-center px-3 sm:px-6 md:px-12 h-16 bg-white/90 backdrop-blur-xl border-b border-outline-variant/30">
-    <div className="flex items-center gap-2 sm:gap-4 flex-1"><Link to="/#inicio" className="shrink-0"><img alt={t('landing.nav.logo')} className="h-8 w-8 object-contain" src={logo} /></Link><div className="h-6 w-px bg-outline-variant hidden sm:block" /><Link to="/#publicaciones" className="flex items-center gap-2 text-primary font-semibold text-sm hover:opacity-70 transition-opacity"><span aria-hidden="true" className="material-symbols-outlined w-5 shrink-0 overflow-hidden text-lg">arrow_back</span><span className="hidden sm:inline">{t('detail.back')}</span><span className="sr-only sm:hidden">{t('detail.back')}</span></Link></div>
+    <div className="flex items-center gap-2 sm:gap-4 flex-1"><Link to="/#inicio" className="shrink-0"><img alt={t('landing.nav.logo')} className="h-8 w-8 object-contain" src={logo} /></Link><div className="h-6 w-px bg-outline-variant hidden sm:block" /><Link to={backTo} className="flex items-center gap-2 text-primary font-semibold text-sm hover:opacity-70 transition-opacity"><span aria-hidden="true" className="material-symbols-outlined w-5 shrink-0 overflow-hidden text-lg">arrow_back</span><span className="hidden sm:inline">{t('detail.back')}</span><span className="sr-only sm:hidden">{t('detail.back')}</span></Link></div>
     <div className="hidden flex-1 justify-center sm:flex"><span className="font-display text-lg font-bold text-on-surface-variant/80">{t('landing.nav.publications')}</span></div>
     <div ref={controls} className="flex shrink-0 items-center justify-end gap-2 sm:gap-4 sm:flex-1">{languageControl}{detailAction}</div>
   </header>

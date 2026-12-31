@@ -125,6 +125,97 @@ test('shared navigation and footer retain Landing links and omit previews on det
   assert.match(detailFooter, /href="\/#publicaciones"/)
 })
 
+test('listing consumes opaque cursors anonymously and rejects invalid pages', async () => {
+  const { loadPublicationPage } = await import('../src/landing/publications-api.ts')
+  const requests = []
+  const fetcher = async (...args) => { requests.push(args); return { ok: true, json: async () => ({ items: [item], nextCursor: 'a+/= ?' }) } }
+  assert.equal((await loadPublicationPage('https://example.test/', null, fetcher)).nextCursor, 'a+/= ?')
+  await loadPublicationPage('https://example.test/', 'a+/= ?', fetcher)
+  assert.deepEqual(requests, [
+    ['https://example.test/functions/v1/publications', { method: 'GET', credentials: 'omit' }],
+    ['https://example.test/functions/v1/publications?cursor=a%2B%2F%3D+%3F', { method: 'GET', credentials: 'omit' }],
+  ])
+  await assert.rejects(loadPublicationPage('', null, fetcher))
+  await assert.rejects(loadPublicationPage('https://example.test', null, async () => ({ ok: false })))
+  await assert.rejects(loadPublicationPage('https://example.test', null, async () => ({ ok: true, json: async () => ({ items: [], nextCursor: 3 }) })))
+})
+
+test('listing model handles retry and concurrent requests without losing cursor or cards', async () => {
+  const { createPublicationList } = await import('../src/publications/publication-list-model.ts')
+  let resolve
+  const calls = []
+  const load = cursor => { calls.push(cursor); return new Promise((yes, no) => { resolve = { yes, no } }) }
+  const model = createPublicationList(load, () => {})
+  const first = model.load()
+  await model.load()
+  assert.deepEqual(calls, [null])
+  resolve.yes({ items: [item], nextCursor: 'opaque' }); await first
+  assert.deepEqual(model.get().items, [item])
+  const second = model.load(); resolve.no(Error('network')); await second
+  assert.equal(model.get().status, 'ready')
+  assert.equal(model.get().moreError, true)
+  assert.equal(model.get().nextCursor, 'opaque')
+  assert.deepEqual(model.get().items, [item])
+  const retry = model.load(); resolve.yes({ items: [{ ...item, id: '2' }], nextCursor: null }); await retry
+  assert.deepEqual(calls, [null, 'opaque', 'opaque'])
+  assert.deepEqual(model.get().items.map(x => x.id), ['1', '2'])
+  await model.load(); assert.equal(calls.length, 3)
+  const broken = createPublicationList(async () => { throw Error('network') }, () => {})
+  await broken.load(); assert.equal(broken.get().status, 'unavailable')
+  const empty = createPublicationList(async () => ({ items: [], nextCursor: null }), () => {})
+  await empty.load(); assert.equal(empty.get().status, 'empty')
+})
+
+test('listing search category and explicit sorting operate only on loaded items', async () => {
+  const { selectPublications } = await import('../src/publications/publication-list-model.ts')
+  const items = [{ ...item, id: '1', title: 'Zeta', publicationDate: '2026-02-01' }, { ...item, id: '2', title: 'Alfa', category: 'Misión', publicationDate: '2025-01-01' }, { ...item, id: '3', title: 'Beta', publicationDate: '2026-01-01' }]
+  const ids = (query, category, order) => selectPublications(items, query, category, order).map(x => x.id)
+  assert.deepEqual(ids('', '', 'api'), ['1', '2', '3'])
+  assert.deepEqual(ids('', '', 'oldest'), ['2', '3', '1'])
+  assert.deepEqual(ids('', '', 'newest'), ['1', '3', '2'])
+  assert.deepEqual(ids('', '', 'title'), ['2', '3', '1'])
+  assert.deepEqual(ids('título', 'Comunidad', 'api'), [])
+  assert.deepEqual(ids('BETA', 'Comunidad', 'api'), ['3'])
+  assert.deepEqual(ids('', 'Misión', 'api'), ['2'])
+  assert.deepEqual(items.map(x => x.id), ['1', '2', '3'])
+})
+
+test('listing renders localized controls and Landing CTA links to the list', async () => {
+  const compile = async (path, replacements) => {
+    const input = await readFile(new URL(path, import.meta.url), 'utf8')
+    let code = ts.transpileModule(input, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
+      .replace('"react/jsx-runtime"', JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
+      .replace("'react'", JSON.stringify(pathToFileURL(require.resolve('react')).href))
+      .replace("'react-i18next'", JSON.stringify(pathToFileURL(require.resolve('react-i18next')).href))
+      .replace("'react-router-dom'", JSON.stringify(import.meta.resolve('react-router-dom')))
+      .replace(/import ['"][^'"]+\.css['"];?/g, '')
+    for (const [from, to] of replacements) code = code.replace(from, to)
+    return import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)
+  }
+  const stubNav = 'const LandingNavigation = () => null;'
+  const stubSections = 'const SocialAndFooter = () => null; const HeroAndAbout = () => null; const HistoryActivitiesAndSupport = () => null;'
+  const { PublicationList } = await compile('../src/publications/PublicationList.tsx', [
+    [/import \{ LandingNavigation \} from ['"][^'"]+['"];?/, stubNav],
+    [/import \{ SocialAndFooter \} from ['"][^'"]+['"];?/, stubSections],
+    [/from ['"]\.\.\/landing\/publications-api['"]/, `from ${JSON.stringify(new URL('../src/landing/publications-api.ts', import.meta.url).href)}`],
+    [/from ['"]\.\/publication-list-model['"]/, `from ${JSON.stringify(new URL('../src/publications/publication-list-model.ts', import.meta.url).href)}`],
+  ])
+  const { Landing } = await compile('../src/landing/Landing.tsx', [
+    [/import \{ LandingNavigation \} from ['"][^'"]+['"];?/, stubNav],
+    [/import \{ HeroAndAbout, HistoryActivitiesAndSupport, SocialAndFooter \} from ['"][^'"]+['"];?/, stubSections],
+  ])
+  const instance = i18next.createInstance()
+  await instance.init({ lng: 'en', resources: { en: { translation: { list: { title: 'Publications', filters: 'Filters', search: 'Search', category: 'Category', order: 'Order', loadedOnly: 'Loaded items only', loading: 'Loading' }, landing: { publications: { all: 'See all' } } } } } })
+  const renderPage = component => renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(I18nextProvider, { i18n: instance }, React.createElement(component))))
+  const list = renderPage(PublicationList)
+  assert.match(list, /<h1>Publications<\/h1>/)
+  assert.match(list, /Loaded items only/)
+  assert.match(list, /<input type="search"/)
+  assert.equal((list.match(/<select/g) || []).length, 2)
+  assert.match(list, /role="status">Loading/)
+  assert.match(renderPage(Landing), /href="\/publicaciones"[^>]*>See all/)
+})
+
 test('public detail fetches the requested id anonymously and distinguishes missing from errors', async () => {
   let request
   assert.deepEqual(await api.loadPublication('https://example.test/', 'abc', async (...args) => { request = args; return { ok: true, json: async () => item } }), item)

@@ -1,4 +1,5 @@
 import type { ValidatedImage } from "./image_validator.ts";
+import { createTimeoutFetch, RequestTimeoutError, type RequestTimeoutOptions } from "./request_timeout.ts";
 import type { StorageAdapter } from "./storage.ts";
 
 const bucket = "publication-images-local";
@@ -9,6 +10,7 @@ export interface SupabaseLocalStorageAdapterOptions {
   publicOrigin: string;
   serviceRoleKey: string;
   fetchFn?: typeof fetch;
+  requestTimeout?: Omit<RequestTimeoutOptions, "fetchFn">;
 }
 
 export class SupabaseLocalStorageAdapter implements StorageAdapter {
@@ -22,7 +24,7 @@ export class SupabaseLocalStorageAdapter implements StorageAdapter {
     this.#public = localOrigin(options.publicOrigin, false);
     if (!options.serviceRoleKey || !options.serviceRoleKey.trim()) throw new Error("SUPABASE_SERVICE_ROLE_KEY is required");
     this.#key = options.serviceRoleKey;
-    this.#fetch = options.fetchFn ?? fetch;
+    this.#fetch = createTimeoutFetch({ ...options.requestTimeout, fetchFn: options.fetchFn, skipErrorBody: true });
   }
 
   async store(contentId: string, image: ValidatedImage): Promise<string> {
@@ -54,7 +56,10 @@ export class SupabaseLocalStorageAdapter implements StorageAdapter {
 
   async #request(url: string, init: RequestInit): Promise<Response> {
     let response: Response;
-    try { response = await this.#fetch(url, init); } catch { throw new Error("Local storage request failed"); }
+    try { response = await this.#fetch(url, init); } catch (error) {
+      if (error instanceof RequestTimeoutError) throw error;
+      throw new Error("Local storage request failed");
+    }
     if (!response.ok) throw new Error(`Local storage request failed with status ${response.status}`);
     return response;
   }

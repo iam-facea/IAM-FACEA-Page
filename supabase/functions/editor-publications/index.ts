@@ -3,6 +3,10 @@ import type {
   PublicationReplaceData,
 } from "../_shared/publication_validator.ts";
 import {
+  createTimeoutFetch,
+  type RequestTimeoutOptions,
+} from "../_shared/request_timeout.ts";
+import {
   createEditorPublicationsHandler,
   type EditorPublicationRow,
   type EditorPublicationsDatabaseClient,
@@ -32,10 +36,11 @@ export class SupabaseEditorPublicationsDatabaseClient
     baseUrl: string,
     serviceRoleKey: string,
     fetcher: typeof fetch = fetch,
+    requestTimeout: Omit<RequestTimeoutOptions, "fetchFn"> = {},
   ) {
     this.#baseUrl = baseUrl.replace(/\/+$/, "");
     this.#serviceRoleKey = serviceRoleKey;
-    this.#fetch = fetcher;
+    this.#fetch = createTimeoutFetch({ ...requestTimeout, fetchFn: fetcher });
   }
 
   async getAuthenticatedSubject(
@@ -118,7 +123,10 @@ export class SupabaseEditorPublicationsDatabaseClient
     url.searchParams.set("deleted_at", "is.null");
     url.searchParams.set("limit", "1");
 
-    const rows = await this.#readPublicationRows(url, "Editor publication lookup");
+    const rows = await this.#readPublicationRows(
+      url,
+      "Editor publication lookup",
+    );
     return rows[0] ?? null;
   }
 
@@ -149,7 +157,9 @@ export class SupabaseEditorPublicationsDatabaseClient
       if (await isUniqueViolation(response)) {
         throw new ImageUnavailableError();
       }
-      throw new Error(`Publication insert failed with status ${response.status}`);
+      throw new Error(
+        `Publication insert failed with status ${response.status}`,
+      );
     }
     return readSinglePublication(await response.json(), "Publication insert");
   }
@@ -188,7 +198,10 @@ export class SupabaseEditorPublicationsDatabaseClient
         `Publication replacement failed with status ${response.status}`,
       );
     }
-    return readSinglePublication(await response.json(), "Publication replacement");
+    return readSinglePublication(
+      await response.json(),
+      "Publication replacement",
+    );
   }
 
   async softDeletePublication(id: string): Promise<void> {
@@ -200,7 +213,9 @@ export class SupabaseEditorPublicationsDatabaseClient
       headers: this.#serviceHeaders({ Prefer: "return=minimal" }),
     });
     if (!response.ok) {
-      throw new Error(`Publication soft delete failed with status ${response.status}`);
+      throw new Error(
+        `Publication soft delete failed with status ${response.status}`,
+      );
     }
   }
 
@@ -329,7 +344,9 @@ function requiredEnvironmentVariable(name: string): string {
 
 if (import.meta.main) {
   const supabaseUrl = requiredEnvironmentVariable("SUPABASE_URL");
-  const serviceRoleKey = requiredEnvironmentVariable("SUPABASE_SERVICE_ROLE_KEY");
+  const serviceRoleKey = requiredEnvironmentVariable(
+    "SUPABASE_SERVICE_ROLE_KEY",
+  );
   const db = new SupabaseEditorPublicationsDatabaseClient(
     supabaseUrl,
     serviceRoleKey,

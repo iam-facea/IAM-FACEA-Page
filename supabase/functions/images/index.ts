@@ -1,24 +1,38 @@
-import { VercelBlobStorageAdapter } from "../_shared/vercel_blob_storage_adapter.ts";
 import {
-  createImagesHandler,
-  type DatabaseClient,
-} from "./handler.ts";
+  createTimeoutFetch,
+  type RequestTimeoutOptions,
+} from "../_shared/request_timeout.ts";
+import { VercelBlobStorageAdapter } from "../_shared/vercel_blob_storage_adapter.ts";
+import { createImagesHandler, type DatabaseClient } from "./handler.ts";
 
-class SupabaseRestDatabaseClient implements DatabaseClient {
+export class SupabaseRestDatabaseClient implements DatabaseClient {
   readonly #baseUrl: string;
   readonly #serviceRoleKey: string;
+  readonly #fetch: typeof fetch;
 
-  constructor(baseUrl: string, serviceRoleKey: string) {
+  constructor(
+    baseUrl: string,
+    serviceRoleKey: string,
+    fetcher: typeof fetch = fetch,
+    requestTimeout: Omit<RequestTimeoutOptions, "fetchFn"> = {},
+  ) {
     this.#baseUrl = baseUrl.replace(/\/+$/, "");
     this.#serviceRoleKey = serviceRoleKey;
+    this.#fetch = createTimeoutFetch({
+      ...requestTimeout,
+      fetchFn: fetcher,
+      skipErrorBody: true,
+    });
   }
 
-  async getAuthenticatedSubject(authHeader: string | null): Promise<string | null> {
+  async getAuthenticatedSubject(
+    authHeader: string | null,
+  ): Promise<string | null> {
     if (authHeader === null || authHeader.trim() === "") {
       return null;
     }
 
-    const response = await fetch(`${this.#baseUrl}/auth/v1/user`, {
+    const response = await this.#fetch(`${this.#baseUrl}/auth/v1/user`, {
       headers: {
         apikey: this.#serviceRoleKey,
         Authorization: authHeader,
@@ -29,7 +43,9 @@ class SupabaseRestDatabaseClient implements DatabaseClient {
       return null;
     }
     if (!response.ok) {
-      throw new Error(`Supabase Auth lookup failed with status ${response.status}`);
+      throw new Error(
+        `Supabase Auth lookup failed with status ${response.status}`,
+      );
     }
 
     const payload: unknown = await response.json();
@@ -39,13 +55,16 @@ class SupabaseRestDatabaseClient implements DatabaseClient {
   }
 
   async getEditorSubject(): Promise<string | null> {
-    const response = await fetch(`${this.#baseUrl}/rest/v1/rpc/get_editor_subject`, {
-      method: "POST",
-      headers: this.#serviceHeaders({
-        "Content-Type": "application/json",
-      }),
-      body: JSON.stringify({}),
-    });
+    const response = await this.#fetch(
+      `${this.#baseUrl}/rest/v1/rpc/get_editor_subject`,
+      {
+        method: "POST",
+        headers: this.#serviceHeaders({
+          "Content-Type": "application/json",
+        }),
+        body: JSON.stringify({}),
+      },
+    );
 
     if (!response.ok) {
       throw new Error(
@@ -62,7 +81,7 @@ class SupabaseRestDatabaseClient implements DatabaseClient {
     image_url: string;
     created_at: string;
   }> {
-    const response = await fetch(`${this.#baseUrl}/rest/v1/content`, {
+    const response = await this.#fetch(`${this.#baseUrl}/rest/v1/content`, {
       method: "POST",
       headers: this.#serviceHeaders({
         "Content-Profile": "public",
@@ -114,7 +133,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 if (import.meta.main) {
   const supabaseUrl = requiredEnvironmentVariable("SUPABASE_URL");
-  const serviceRoleKey = requiredEnvironmentVariable("SUPABASE_SERVICE_ROLE_KEY");
+  const serviceRoleKey = requiredEnvironmentVariable(
+    "SUPABASE_SERVICE_ROLE_KEY",
+  );
   const blobToken = requiredEnvironmentVariable("BLOB_READ_WRITE_TOKEN");
   const db = new SupabaseRestDatabaseClient(supabaseUrl, serviceRoleKey);
   const storage = new VercelBlobStorageAdapter({ token: blobToken });

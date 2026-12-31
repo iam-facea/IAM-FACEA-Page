@@ -1,11 +1,6 @@
-import {
-  handleCorsPreflight,
-  withCors,
-} from "../_shared/cors.ts";
-import {
-  decodeEditorCursor,
-  encodeEditorCursor,
-} from "../_shared/cursor.ts";
+import { handleCorsPreflight, withCors } from "../_shared/cors.ts";
+import { decodeEditorCursor, encodeEditorCursor } from "../_shared/cursor.ts";
+import { RequestTimeoutError } from "../_shared/request_timeout.ts";
 import {
   type PublicationCreateData,
   type PublicationReplaceData,
@@ -127,8 +122,8 @@ export function createEditorPublicationsHandler(
       ) {
         return withCors(jsonError(403, "Forbidden"));
       }
-    } catch {
-      return withCors(jsonError(500, "Internal server error"));
+    } catch (error) {
+      return withCors(upstreamErrorResponse(error));
     }
 
     let response: Response;
@@ -192,8 +187,8 @@ async function handleList(
       items: pageRows.map(mapEditorPublication),
       nextCursor,
     });
-  } catch {
-    return jsonError(500, "Internal server error");
+  } catch (error) {
+    return upstreamErrorResponse(error);
   }
 }
 
@@ -210,8 +205,8 @@ async function handleDetail(
       return jsonError(404, "Publication not found");
     }
     return Response.json(mapEditorPublication(publication));
-  } catch {
-    return jsonError(500, "Internal server error");
+  } catch (error) {
+    return upstreamErrorResponse(error);
   }
 }
 
@@ -246,7 +241,7 @@ async function handleCreate(
     if (error instanceof ImageUnavailableError) {
       return jsonError(422, error.message);
     }
-    return jsonError(500, "Internal server error");
+    return upstreamErrorResponse(error);
   }
 }
 
@@ -280,7 +275,7 @@ async function handleReplace(
     if (error instanceof ImageUnavailableError) {
       return jsonError(422, error.message);
     }
-    return jsonError(500, "Internal server error");
+    return upstreamErrorResponse(error);
   }
 }
 
@@ -294,9 +289,16 @@ async function handleDelete(
   try {
     await db.softDeletePublication(id);
     return new Response(null, { status: 204 });
-  } catch {
-    return jsonError(500, "Internal server error");
+  } catch (error) {
+    return upstreamErrorResponse(error);
   }
+}
+
+function upstreamErrorResponse(error: unknown): Response {
+  if (error instanceof RequestTimeoutError) {
+    return jsonError(504, "Upstream request timed out");
+  }
+  return jsonError(500, "Internal server error");
 }
 
 function validatedId(rawId: string): string | Response {
@@ -372,10 +374,12 @@ function mapEditorPublication(
 }
 
 function parseRoute(pathname: string): Route | null {
-  for (const basePath of [
-    "/functions/v1/editor-publications",
-    "/editor-publications",
-  ]) {
+  for (
+    const basePath of [
+      "/functions/v1/editor-publications",
+      "/editor-publications",
+    ]
+  ) {
     if (pathname === basePath || pathname === `${basePath}/`) {
       return { id: null, allowedMethods: ["GET", "POST"] };
     }

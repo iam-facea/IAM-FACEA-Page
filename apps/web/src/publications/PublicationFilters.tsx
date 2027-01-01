@@ -88,6 +88,7 @@ function Dropdown({ label, icon, open, value, options, onOpen, onClose, onSelect
   )
 }
 
+export type EditorialFilterValues = { search: string; category: string; status: string; order: string }
 type Filter = { name: string; label: string; icon: string; value: string; options: Option[]; onChange: (value: string) => void }
 
 const symbolOption = (value: string, label: string, name: string): Option => (
@@ -132,6 +133,33 @@ function FilterBar({ variant, searchLabel, placeholder, search, onSearch, filter
 
 function categoryOptions(categories: string[], all: string) {
   return [symbolOption('', all, 'apps'), ...categories.map(value => symbolOption(value, value, publicationCategorySymbol(value)))]
+}
+
+export function EditorialFilters({ values, categories, onChange }: {
+  values: EditorialFilterValues
+  categories: string[]
+  onChange: (name: keyof EditorialFilterValues, value: string) => void
+}) {
+  const { t } = useTranslation()
+  const filters: Filter[] = [
+    { name: 'category', label: 'editor.categoryFilter', icon: 'category', value: values.category,
+      options: categoryOptions(categories, t('list.allCategories')), onChange: value => onChange('category', value) },
+    { name: 'status', label: 'editor.statusFilter', icon: 'tune', value: values.status, onChange: value => onChange('status', value), options: [
+      { value: 'all', label: t('editor.all'), icon: <span aria-hidden="true" className="publication-filter-dot" /> },
+      { value: 'published', label: t('editor.published'), icon: <span aria-hidden="true" className="publication-filter-dot is-published" /> },
+      { value: 'draft', label: t('editor.draft'), icon: <span aria-hidden="true" className="publication-filter-dot is-draft" /> },
+    ] },
+    { name: 'order', label: 'editor.orderFilter', icon: 'sort', value: values.order, onChange: value => onChange('order', value), options: [
+      symbolOption('original', t('list.newest'), 'schedule'), symbolOption('publication', t('editor.publicationDate'), 'calendar_today'),
+      symbolOption('updated', t('editor.editDate'), 'edit_calendar'), symbolOption('title', t('list.alphabetical'), 'sort_by_alpha'),
+      symbolOption('category', t('list.category'), 'label'),
+    ] },
+  ]
+  return <div>
+    <FilterBar variant="editorial" searchLabel={t('list.search')} placeholder={t('editor.searchPlaceholder')} search={values.search}
+      onSearch={value => onChange('search', value)} filters={filters} />
+    <p className="mt-2 text-xs text-[#46464e]">{t('editor.filtersLoadedOnly')}</p>
+  </div>
 }
 
 export function PublicPublicationFilters({ search, category, order, categories, onSearch, onCategory, onOrder }: {

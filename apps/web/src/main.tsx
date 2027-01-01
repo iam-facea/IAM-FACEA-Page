@@ -7,6 +7,7 @@ import { Publications } from './landing/Publications'
 import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { PublicationDetail } from './publications/PublicationDetail'
 import { PublicationList } from './publications/PublicationList'
+import { EditorialList, Login } from './editor/EditorScreens'
 import './publications/publication-badges.css'
 
 function RouteScroll() {
@@ -28,4 +29,6 @@ void i18nReady.then(() => app.render(<BrowserRouter><RouteScroll /><Routes>
   <Route path="/index.html" element={landing} />
   <Route path="/publicaciones" element={<PublicationList />} />
   <Route path="/publicaciones/:id" element={<PublicationDetail />} />
+  <Route path="/login" element={<Login />} />
+  <Route path="/editor/publicaciones" element={<EditorialList />} />
 </Routes></BrowserRouter>))

@@ -12,9 +12,10 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test test/i18n.test.mjs test/publications.test.mjs"
+    "test": "node --experimental-strip-types --test test/i18n.test.mjs test/publications.test.mjs test/editor-publications.test.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
     "i18next": "27.2.17",
     "react": "19.3.1",
     "react-dom": "19.3.1",

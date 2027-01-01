@@ -24,6 +24,20 @@ test('invalid editorial configuration leaves the auth adapter unavailable withou
   assert.equal(createEditorialAuthClient('not-a-url', 'fixture-public-key'), null)
 })
 
+test('logout requests local scope and distinguishes a failed server revocation from a retained session', async () => {
+  const { signOutThisDevice } = await import('../src/editor/auth.ts')
+  const scopes = []
+  const denied = new Error('Synthetic Auth unavailable')
+  const auth = {
+    signOut: async ({ scope }) => { scopes.push(scope); return { error: denied } },
+    getSession: async () => ({ data: { session: null }, error: null }),
+  }
+  assert.equal(await signOutThisDevice(auth), 'local-only')
+  assert.equal(await signOutThisDevice({ ...auth, getSession: async () => ({ data: { session: { user: 'editor' } }, error: null }) }), 'not-confirmed')
+  assert.equal(await signOutThisDevice({ ...auth, signOut: async () => ({ error: null }) }), 'signed-out')
+  assert.deepEqual(scopes, ['local', 'local'])
+})
+
 const session = (id, token = id) => ({ user: { id }, access_token: token })
 const item = { id: '1', title: 'Draft', description: 'Text', category: 'Mission', publicationDate: '2026-01-01', status: 'draft', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', publishedAt: null, image: { id: 'image', url: 'https://example.test/image' } }
 const response = (body, status = 200) => new Response(JSON.stringify(body), { status })

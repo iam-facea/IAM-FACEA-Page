@@ -1,5 +1,8 @@
 {
   "editor": {
+    "signingOut": "Signing out…",
+    "signOutFailed": "We couldn’t confirm sign-out. Please try again.",
+    "localSignOutNotice": "You’re signed out of this browser. The server couldn’t revoke the session.",
     "configurationUnavailable": "Editorial sign-in is unavailable.",
     "back": "Back to home", "login": "Sign in", "loginIntro": "Sign in with your email to access the system.", "email": "Email", "password": "Password", "show": "Show", "hide": "Hide", "signInError": "Unable to sign in. Check your details and try again.", "portal": "Institutional access portal", "title": "Manage publications", "intro": "Review IAM FACEA editorial content.", "signOut": "Sign out", "status": "Status", "all": "All", "published": "Published", "draft": "Draft", "publicationDate": "Publication date", "updated": "Last updated", "unauthorized": "Your session is no longer valid.", "forbidden": "This account cannot access editorial publications."
   },

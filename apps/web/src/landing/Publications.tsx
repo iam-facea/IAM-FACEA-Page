@@ -44,8 +44,8 @@ export function PublicationsView({ state, locale, t }: { state: State; locale: s
       <img alt="" loading="lazy" src={item.imageUrl} className="absolute inset-0 w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-700" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/35 to-transparent" />
       <div className="absolute top-6 left-6 right-6 flex items-center justify-between gap-2">
-        <span className="bg-black/55 backdrop-blur-md text-white/90 text-[10px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full border border-white/15"><time dateTime={item.publicationDate}>{formatPublicationDate(item.publicationDate, locale)}</time></span>
-        <span className="bg-white/15 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-widest px-3.5 py-1.5 rounded-full border border-white/25">{item.category}</span>
+        <span className="publication-badge--date text-white/90 text-[10px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full"><time dateTime={item.publicationDate}>{formatPublicationDate(item.publicationDate, locale)}</time></span>
+        <span className="publication-badge--category text-white text-[10px] font-bold uppercase tracking-widest px-3.5 py-1.5 rounded-full">{item.category}</span>
       </div>
       <div className="absolute bottom-10 left-10 right-10"><h3 className="text-white font-display text-2xl font-bold mb-2">{item.title}</h3><p className="text-white/80 text-sm line-clamp-2">{item.description}</p></div>
     </article>})}

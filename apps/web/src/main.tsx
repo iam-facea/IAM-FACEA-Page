@@ -7,6 +7,7 @@ import { Publications } from './landing/Publications'
 import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { PublicationDetail } from './publications/PublicationDetail'
 import { PublicationList } from './publications/PublicationList'
+import './publications/publication-badges.css'
 
 function RouteScroll() {
   const { hash, pathname } = useLocation()

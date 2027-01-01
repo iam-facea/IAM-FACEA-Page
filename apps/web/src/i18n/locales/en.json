@@ -4,6 +4,8 @@
     "description": "Frontend foundation"
   },
   "list": {
+    "categoryFilter": "Category: {{value}}",
+    "orderFilter": "Sort: {{value}}",
     "title": "Publications",
     "intro": "Explore IAM FACEA activities, projects, and institutional communications.",
     "filters": "Publication filters",
@@ -15,7 +17,7 @@
     "apiOrder": "Original order",
     "newest": "Newest first",
     "oldest": "Oldest first",
-    "alphabetical": "A–Z",
+    "alphabetical": "A - Z",
     "loadedOnly": "Search, category and ordering apply only to loaded publications.",
     "loading": "Loading publications…",
     "empty": "No publications yet.",

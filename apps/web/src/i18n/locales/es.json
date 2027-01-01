@@ -4,6 +4,8 @@
     "description": "Base del frontend"
   },
   "list": {
+    "categoryFilter": "Categoría: {{value}}",
+    "orderFilter": "Ordenar: {{value}}",
     "title": "Publicaciones",
     "intro": "Explorá las actividades, proyectos y comunicaciones institucionales de IAM FACEA.",
     "filters": "Filtros de publicaciones",
@@ -14,8 +16,8 @@
     "order": "Ordenar",
     "apiOrder": "Orden original",
     "newest": "Más recientes",
-    "oldest": "Más antiguas",
-    "alphabetical": "A–Z",
+    "oldest": "Más antiguos",
+    "alphabetical": "A - Z",
     "loadedOnly": "La búsqueda, categoría y orden se aplican solo a las publicaciones cargadas.",
     "loading": "Cargando publicaciones…",
     "empty": "Todavía no hay publicaciones.",

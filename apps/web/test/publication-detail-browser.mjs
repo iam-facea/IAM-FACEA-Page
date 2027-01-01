@@ -152,7 +152,13 @@ try {
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
   await waitFor(async () => (await columns()) === 3, 'three columns on desktop')
   const requestCount = listingRequests.length
-  await evaluate(`(() => { const select = document.querySelector('.publication-list-filter select'); select.value = 'Misión'; select.dispatchEvent(new Event('change', { bubbles: true })); })()`)
+  await invoke('.publication-list-filter button[aria-haspopup="menu"]')
+  await waitFor(() => evaluate(`!!document.querySelector('.publication-list-filter [role="menu"]')`), 'public category menu')
+  assert.equal(await evaluate(`(() => {
+    const mission = [...document.querySelectorAll('.publication-list-filter [role="menuitemradio"]')].find(option => option.querySelector('[data-symbol="public"]'));
+    mission?.click();
+    return Boolean(mission);
+  })()`), true)
   await waitFor(async () => (await titles()).length === 3, 'local category filtering')
   assert.deepEqual(await titles(), older.map(item => item.title))
   assert.equal(listingRequests.length, requestCount)

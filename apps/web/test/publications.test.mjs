@@ -181,7 +181,7 @@ test('listing search category and explicit sorting operate only on loaded items'
 })
 
 test('listing renders localized controls and Landing CTA links to the list', async () => {
-  const compile = async (path, replacements) => {
+  const moduleUrl = async (path, replacements) => {
     const input = await readFile(new URL(path, import.meta.url), 'utf8')
     let code = ts.transpileModule(input, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
       .replace('"react/jsx-runtime"', JSON.stringify(pathToFileURL(require.resolve('react/jsx-runtime')).href))
@@ -190,8 +190,13 @@ test('listing renders localized controls and Landing CTA links to the list', asy
       .replace("'react-router-dom'", JSON.stringify(import.meta.resolve('react-router-dom')))
       .replace(/import ['"][^'"]+\.css['"];?/g, '')
     for (const [from, to] of replacements) code = code.replace(from, to)
-    return import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)
+    return `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
   }
+  const compile = async (path, replacements) => import(await moduleUrl(path, replacements))
+  const materialSymbol = await moduleUrl('../src/MaterialSymbol.tsx', [])
+  const filters = await moduleUrl('../src/publications/PublicationFilters.tsx', [
+    [/from ['"]\.\.\/MaterialSymbol['"]/, `from ${JSON.stringify(materialSymbol)}`],
+  ])
   const stubNav = 'const LandingNavigation = () => null;'
   const stubSections = 'const SocialAndFooter = () => null; const HeroAndAbout = () => null; const HistoryActivitiesAndSupport = () => null;'
   const { PublicationList } = await compile('../src/publications/PublicationList.tsx', [
@@ -199,19 +204,25 @@ test('listing renders localized controls and Landing CTA links to the list', asy
     [/import \{ SocialAndFooter \} from ['"][^'"]+['"];?/, stubSections],
     [/from ['"]\.\.\/landing\/publications-api['"]/, `from ${JSON.stringify(new URL('../src/landing/publications-api.ts', import.meta.url).href)}`],
     [/from ['"]\.\/publication-list-model['"]/, `from ${JSON.stringify(new URL('../src/publications/publication-list-model.ts', import.meta.url).href)}`],
+    [/from ['"]\.\/PublicationFilters['"]/, `from ${JSON.stringify(filters)}`],
   ])
   const { Landing } = await compile('../src/landing/Landing.tsx', [
     [/import \{ LandingNavigation \} from ['"][^'"]+['"];?/, stubNav],
     [/import \{ HeroAndAbout, HistoryActivitiesAndSupport, SocialAndFooter \} from ['"][^'"]+['"];?/, stubSections],
   ])
   const instance = i18next.createInstance()
-  await instance.init({ lng: 'en', resources: { en: { translation: { list: { title: 'Publications', filters: 'Filters', search: 'Search', category: 'Category', order: 'Order', loadedOnly: 'Loaded items only', loading: 'Loading' }, landing: { publications: { all: 'See all' } } } } } })
+  await instance.init({ lng: 'en', resources: { en: { translation: { list: { title: 'Publications', filters: 'Filters', search: 'Search', categoryFilter: 'Category: {{value}}', orderFilter: 'Sort: {{value}}', allCategories: 'All', newest: 'Most recent', loadedOnly: 'Loaded items only', loading: 'Loading' }, landing: { publications: { all: 'See all' } } } } } })
   const renderPage = component => renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(I18nextProvider, { i18n: instance }, React.createElement(component))))
   const list = renderPage(PublicationList)
   assert.match(list, /<h1>Publications<\/h1>/)
   assert.match(list, /Loaded items only/)
-  assert.match(list, /<input type="search"/)
-  assert.equal((list.match(/<select/g) || []).length, 2)
+  assert.match(list, /<input[^>]*type="search"/)
+  assert.equal((list.match(/aria-haspopup="menu"/g) || []).length, 2)
+  assert.doesNotMatch(list, /<select\b/)
+  assert.match(list, /Category: All/)
+  assert.match(list, /Sort: Most recent/)
+  assert.match(list, /data-symbol="category"/)
+  assert.match(list, /data-symbol="sort"/)
   assert.match(list, /role="status">Loading/)
   assert.match(renderPage(Landing), /href="\/publicaciones"[^>]*>See all/)
 })

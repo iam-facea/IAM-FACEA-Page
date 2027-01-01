@@ -2,6 +2,8 @@
 
 `apps/web` contiene la Landing localizada y el listado público en `/publicaciones`. La vista previa, el listado y el detalle consultan las rutas públicas de Supabase sin sesión ni credenciales. El listado carga páginas con el cursor opaco del servidor; la búsqueda, categoría y orden alternativo se aplican solamente a publicaciones ya cargadas. La tarjeta central de la vista previa y las tarjetas del listado abren `/publicaciones/:id`, que también admite acceso directo. El servidor de despliegue debe devolver el HTML de la aplicación para rutas desconocidas (SPA fallback).
 
+El acceso en `/login` usa una cuenta existente de Supabase Auth y conduce a `/editor/publicaciones`. La autorización editorial la decide el servidor en cada página; iniciar sesión no garantiza acceso. El listado sólo consulta con sesión y envía el JWT y la clave pública. No hay registro, recuperación ni edición en estas pantallas. Configurá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` con la URL y clave pública del proyecto en el entorno de Vite; nunca uses claves privilegiadas en el cliente. La configuración se incorpora al build y es pública. La búsqueda y el estado se aplican sólo a los elementos cargados.
+
 ## Instalar y compilar desde un checkout limpio
 
 Usá **Node.js 22 LTS** (22.12 o superior dentro de la línea 22) y **npm 10**. Al entrar a `apps/web`, los gestores compatibles con `.nvmrc` pueden seleccionar la línea de Node indicada. El proyecto registra la versión de npm usada en `packageManager` y rechaza runtimes fuera de rango.

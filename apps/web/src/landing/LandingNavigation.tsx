@@ -107,10 +107,10 @@ export function LandingNavigation({ detail = false, headerRef, detailAction, bac
               <span aria-hidden="true" className="material-symbols-outlined">menu</span>
             </button>
             <div id="landing-menu" hidden={menu !== 'site'} className="absolute right-0 mt-4 w-64 bg-white/95 backdrop-blur-md border border-outline-variant/20 shadow-xl rounded-xl overflow-hidden z-50 p-2">
-              <span className={`${menuRow} border-b border-outline-variant/10 mb-1`}>
+              <Link to="/login" className={`${menuRow} border-b border-outline-variant/10 mb-1 hover:bg-surface-container-low`}>
                 <span aria-hidden="true" className="material-symbols-outlined text-xl">login</span>
                 <span className="font-medium">{t('landing.nav.signIn')}</span>
-              </span>
+              </Link>
               <a className={`${menuRow} hover:bg-surface-container-low`} href={instagram} target="_blank" rel="noopener noreferrer">
                 <span aria-hidden="true" className="material-symbols-outlined text-xl">photo_camera</span><span className="font-medium">Instagram</span>
               </a>
